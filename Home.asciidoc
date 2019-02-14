@@ -1,4 +1,3 @@
-= jme3-recast4j-demo Wiki
 :author: mitm
 :revnumber:
 :revdate:

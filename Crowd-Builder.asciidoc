@@ -1,4 +1,3 @@
-= Crowd Builder GUI
 :author: mitm
 :revnumber:
 :revdate:

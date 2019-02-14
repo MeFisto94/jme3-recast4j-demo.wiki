@@ -1,7 +1,6 @@
-= The Crowd
 :author: mitm
 :revnumber:
-:revdate: 
+:revdate:
 :relfileprefix:
 :imagesdir:
 :experimental:

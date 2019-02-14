@@ -1,4 +1,3 @@
-= Requirements
 :author: mitm
 :revnumber:
 :revdate:
