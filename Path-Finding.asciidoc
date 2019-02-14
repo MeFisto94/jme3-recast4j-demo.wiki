@@ -1,0 +1,8 @@
+= Path Finding
+:author: mitm
+:revnumber:
+:revdate: 
+:relfileprefix:
+:imagesdir:
+:experimental:
+ifdef::env-github,env-browser[:outfilesuffix: .adoc]

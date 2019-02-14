@@ -6,3 +6,55 @@
 :imagesdir:
 :experimental:
 ifdef::env-github,env-browser[:outfilesuffix: .adoc]
+
+The jme3-recast4j-demo is a gradle project and as such the easiest way to get started is to fork the repository, clone your fork into your preferred IDE, then build and run the project.
+
+The individual projects and their respective requirements can be found by following these links.
+
+* link:https://github.com/MeFisto94/jme3-recast4j[jme3-recast4j] - Abstractional Bindings to use recast4j (a java only port of recast+detour) in jMonkeyEngine 3.
+* link:https://github.com/jMonkeyEngine/jmonkeyengine[jmonkeyengine] - A complete 3D game development suite written purely in Java.
+* link:https://github.com/ppiastucki/recast4j[recast4j] - Java Port of Recast & Detour navigation mesh toolset.
+* link:https://github.com/jMonkeyEngine-Contributions/Lemur[Lemur] - jMonkeyEngine-based UI toolkit.
+* link:http://www.miglayout.com/[miglayout] - Java Layout Manager for Swing, SWT and JavaFX.
+
+The gradle dependencies are as follows.
+
+.Gradle
+[source, gradle]
+----
+ext.jmeVersion = "[3.2,)"
+
+dependencies {
+    // Engine
+    compile "org.jmonkeyengine:jme3-core:$jmeVersion"
+    compile "org.jmonkeyengine:jme3-desktop:$jmeVersion"
+    compile "org.jmonkeyengine:jme3-lwjgl:$jmeVersion"
+
+    compile "org.jmonkeyengine:jme3-bullet:$jmeVersion"
+    compile "org.jmonkeyengine:jme3-bullet-native:$jmeVersion"
+    compile "org.jmonkeyengine:jme3-terrain:$jmeVersion"
+    compile "org.jmonkeyengine:jme3-jogg:$jmeVersion"
+    compile "org.jmonkeyengine:jme3-effects:$jmeVersion"
+    compile "org.jmonkeyengine:jme3-plugins:$jmeVersion"
+
+    implementation 'org.recast4j:parent:1.2.3'
+    implementation 'org.recast4j:detour-tile-cache:1.2.3'
+    implementation 'org.recast4j:detour-crowd:1.2.3'
+    implementation 'org.recast4j:detour-extras:1.2.3'
+    implementation 'org.recast4j:recast:1.2.3'
+    implementation 'org.recast4j:detour:1.2.3'
+
+    compile 'org.slf4j:slf4j-api:1.7.21'
+    compile 'org.slf4j:slf4j-simple:1.7.21'
+    compile 'org.codehaus.groovy:groovy-all:2.4.7'
+    compile 'com.google.guava:guava:19.0'
+    compile "com.simsilica:lemur:1.12.0"
+    compile "com.simsilica:lemur-proto:1.10.0"
+    compile 'com.simsilica:lemur-props:1.1.0'
+
+    //miglayout for lemur
+    compile 'com.miglayout:miglayout-core:5.2'
+
+    compile files("jme3-recast4j.jar")
+  }
+----
