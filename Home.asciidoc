@@ -1,8 +1,15 @@
-= The jme3-recast4j-demo wiki
+= jme3-recast4j-demo Wiki
 :author: mitm
 :revnumber:
 :revdate:
-:relfileprefix: Enter path to asciidoc folder ../
-:imagesdir: ../.
+:relfileprefix:
+:imagesdir:
 :experimental:
 ifdef::env-github,env-browser[:outfilesuffix: .adoc]
+
+== About
+
+The purpose of this link:http://jmonkeyengine.org/[jMonkeyEngine] project is to demonstrate the use of Navmesh generation, pathfinding, and Crowd by implementing the  link:https://github.com/MeFisto94/jme3-recast4j[jme3-recast4j] wrapper of link:https://github.com/ppiastucki/recast4j[recast4j], written by
+Piotr Piastucki. It includes a Gui that allows for the full customization of Crowd and agents for testing purposes.
+
+These projects, as well as the MeFisto94 fork of link:https://github.com/MeFisto94/jme3-artificial-intelligence[jme3-artificial-intelligence] are all based, in one form or another, on the link:https://github.com/recastnavigation/recastnavigation[Recast & Detour] Navigation-mesh toolset.
