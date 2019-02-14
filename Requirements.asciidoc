@@ -8,6 +8,8 @@ ifdef::env-github,env-browser[:outfilesuffix: .adoc]
 
 The jme3-recast4j-demo is a gradle project and as such the easiest way to get started is to fork the repository, clone your fork into your preferred IDE, then build and run the project.
 
+Currently, you will need to include a pre-built jar of jme3-recast4j in the top folder of your project. One is included with the demo but may become stale at times.
+
 The individual projects and their respective requirements can be found by following these links.
 
 * link:https://github.com/MeFisto94/jme3-recast4j[jme3-recast4j] - Abstractional Bindings to use recast4j (a java only port of recast+detour) in jMonkeyEngine 3.
