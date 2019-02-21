@@ -436,9 +436,9 @@ public class SampleAreaModifications {
 
 TODO: WIP to explain detailed use for Area Modifications during build process with materials.
 
-See the NavMeshDataCreateParams topic for information on setting Ability Flags.
+See the <<NavMesh-Generation#navmeshdatacreateparams,NavMeshDataCreateParams>> topic for information on setting Ability Flags.
 
-Filtering for path finding is covered in more detail under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding[Path Finding]
+Filtering for path finding is covered in more detail under <<Path-Finding,Path Finding>>
 
 
 === RecastBuilderConfigBuilder
