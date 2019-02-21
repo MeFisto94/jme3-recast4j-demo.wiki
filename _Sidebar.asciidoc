@@ -2,5 +2,6 @@
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Requirements[Requirements]
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation[NavMesh Generation]
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding[Path Finding]
+** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#solo-or-tiled-navmesh[Solo or Tiled NavMesh] 
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd[The Crowd]
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Crowd-Builder[Crowd Builder GUI]
