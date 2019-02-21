@@ -61,10 +61,11 @@ RecastConfig cfg = builder
         .withVertsPerPoly(3).build();
 //Create a RecastBuilderConfig builder with world bounds of our geometry.
 RecastBuilderConfigBuilder rcb = new RecastBuilderConfigBuilder(boxGeo);
-//Build the configuration object using our cfg. This is where we decide
-//if this is a solo NavMesh build or tiled. Tiled will be covered later.
+//Build the configuration object using our cfg.
 RecastBuilderConfig bcfg = rcb.build(cfg);
 //Step 3. Build our Navmesh data using our gathered geometry and configuration.
+//This is where we decide if this is a solo NavMesh build or tiled.
+//Tiled will be covered later.
 RecastBuilder rb = new RecastBuilder();
 RecastBuilder.RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 //Set the parameters needed to build our MeshData using the RecastBuilder results.
@@ -120,7 +121,7 @@ How you get your assets for the build process is entirely up to your personal pr
 
 NavMesh building is not going to be included in your release build. Once the NavMeshes are generated you will save them, as is described in the Saving and Loading topic, and remove any code related to the build process.
 
-There is no static pipeline for doing any of this. It all depends on your asset type and how you wish to do things. Using the example Solo NavMesh code from above.
+There is no static pipeline for doing any of this. It all depends on your asset type and how you wish to do things. Using the example <<NavMesh-Generation#saving-and-loading,Solo NavMesh>>Solo NavMesh code from above.
 
 [source, java]
 ----
@@ -513,19 +514,20 @@ Now that we have our RecastBuilderConfigBuilder configured with the world bounds
 
 [source, java]
 ----
-//Build the configuration object using our cfg. This is where we decide
-//if this is a solo NavMesh build or tiled. Tiled will be covered later.
+//Build the configuration object using our cfg.
 RecastBuilderConfig bcfg = rcb.build(cfg);
 ----
 
 
 == RecastBuilder
 
-Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the navmesh. We pass our geometry (InputGeomProvider object) and configuration to the builder, and then we will use the results to build our MeshData object.
+Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the navmesh. We pass our geometry (InputGeomProvider object) and configuration to the builder, and then we will use the results to build our MeshData object. This is where you decide if you are building a Solo or Tiled NavMesh as well.
 
 [source, java]
 ----
 //Step 3. Build our Navmesh data using our gathered geometry and configuration.
+//This is where we decide if this is a solo NavMesh build or tiled.
+//Tiled will be covered later.
 RecastBuilder rb = new RecastBuilder();
 RecastBuilder.RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 ----
