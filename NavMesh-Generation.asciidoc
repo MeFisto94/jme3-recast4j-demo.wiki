@@ -525,7 +525,7 @@ RecastBuilderConfig bcfg = rcb.build(cfg);
 
 == RecastBuilder
 
-Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the navmesh. We pass our geometry (InputGeomProvider object) and configuration to the builder, and then we will use the results to build our MeshData object. This is where you decide if you are building a Solo or Tiled NavMesh as well.
+Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the RecastBuilder and pass our geometry (InputGeomProvider object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData with. This is where you decide if you are building a Solo or Tiled NavMesh as well.
 
 [source, java]
 ----
