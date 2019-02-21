@@ -109,7 +109,7 @@ try {
     //Or read in saved NavMesh.
     MeshSetReader msr = new MeshSetReader();
     NavMesh navMeshFromSaved = msr.read(new FileInputStream("myNavMesh.nm"), 3);
-  } catch (IOException) {
+  } catch (IOException ex) {
   LOG.info("{} {}", CrowdBuilderState.class.getName(), ex);
 }
 ----
