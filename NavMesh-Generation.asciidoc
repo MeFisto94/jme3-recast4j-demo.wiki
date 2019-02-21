@@ -388,7 +388,7 @@ a|The width/height size of tile's on the xz-plane.
 a|withWalkableAreaMod(AreaModification walkableAreaMod)
 a|These are flag types you set for the polygons of an area. You use these flags for filtering during pathfinding and can also poll the area to apply actions to your agents based on the type found.
 
-See:  <<NavMesh-Generation#area-modifications#,Area Modifications>> for more information.
+See:  <<NavMesh-Generation#area-modifications,Area Modifications>> for more information.
 
 Default: SAMPLE_AREAMOD_GROUND
 |===
