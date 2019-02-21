@@ -119,9 +119,9 @@ try {
 
 How you get your assets for the build process is entirely up to your personal preference. Typically, you will load your scaled, translated, rotated game assets as usual with the assetManager. You then use link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Recast/GeometryProviderBuilder.java[GeometryProviderBuilder] to gather geometries together and merge them into one mesh using one of the constructors for the class or supply the final mesh yourself. You use the returned InputGeomProvider to get your min and max bounds from the merged mesh to pass to RecastBuilder. The object also contains a list of the geometry.
 
-NavMesh building is not going to be included in your release build. Once the NavMeshes are generated you will save them, as is described in the Saving and Loading topic, and remove any code related to the build process.
+NavMesh building is not going to be included in your release build. Once the NavMeshes are generated you will save them, as is described in the <<NavMesh-Generation#saving-and-loading,Saving and Loading>> topic, and remove any code related to the build process.
 
-There is no static pipeline for doing any of this. It all depends on your asset type and how you wish to do things. Using the example <<NavMesh-Generation#saving-and-loading,Solo NavMesh>>Solo NavMesh code from above.
+There is no static pipeline for doing any of this. It all depends on your asset type and how you wish to do things. Using the example Solo NavMesh code from above.
 
 [source, java]
 ----
