@@ -121,7 +121,9 @@ How you get your assets for the build process is entirely up to your personal pr
 
 NavMesh building is not going to be included in your release build. Once the NavMeshes are generated you will save them, as is described in the <<NavMesh-Generation#saving-and-loading,Saving and Loading>> topic, and remove any code related to the build process.
 
-There is no static pipeline for doing any of this. It all depends on your asset type and how you wish to do things. Using the example Solo NavMesh code from above.
+There is no static pipeline for doing any of this. It all depends on your asset type and how you wish to do things.
+
+Using the example Solo NavMesh code from above.
 
 [source, java]
 ----
@@ -137,7 +139,7 @@ The various constructors are explained below.
 
 public GeometryProviderBuilder(Mesh m)
 ----
-With this constructor, you provide the mesh. There will be no merging done. Mesh does not contain translation, rotation, or scale information so you should only use this on objects that do not require it. It's recommended that you use other constructors for this instead.
+With this constructor, you provide the mesh. There will be no merging done. Mesh does not contain translation, rotation, or scale information so you should only use this on objects that do not require it. It's recommended that you use one of other constructors if you are doing any of these.
 
 .Geometry
 [source, java]
@@ -147,6 +149,7 @@ public GeometryProviderBuilder(Geometry g)
 
 This constructor will gather any geometries under geometry (g) into a list and merge them for you. This means if the geometry is broken up into smaller geometries by material, they will all be merged into one for NavMesh purposes. Keep in mind, none of this affects the original geometries.
 
+.Node
 [source, java]
 ----
 public GeometryProviderBuilder(Node n, Predicate<Spatial> filter)
@@ -154,6 +157,7 @@ public GeometryProviderBuilder(Node n, Predicate<Spatial> filter)
 
 Provides this Node to the Builder and performs a search through the SceneGraph to gather all Geometries under the Node. You supply a Filter (analogue to the Java 8 Stream API) which defines when a Spatial should be gathered.
 
+.Node
 [source, java]
 ----
 public GeometryProviderBuilder(Node n)
@@ -235,7 +239,7 @@ RecastConfig cfg = builder
 
 Here is a breakdown of the parameters and methods to set them with their defaults.
 
-[cols="20, 80", options="header"]
+[cols="20^, 80", options="header"]
 |===
 |Method
 |Description
