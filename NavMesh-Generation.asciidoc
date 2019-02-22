@@ -51,8 +51,8 @@ RecastConfig cfg = builder
         .withAgentHeight(2.0f)              // h
         //cs and ch should be .1 at min.
         .withCellSize(0.2f)                 // cs=r/2
-        .withCellHeight(0.1f)                // ch=cs/2 but not < .1f
-        .withAgentMaxClimb(0.3f)             // > 2*ch
+        .withCellHeight(0.1f)               // ch=cs/2 but not < .1f
+        .withAgentMaxClimb(0.3f)            // > 2*ch
         .withAgentMaxSlope(45f)
         .withEdgeMaxLen(3.2f)               // r*8
         .withEdgeMaxError(1.3f)             // 1.1 - 1.5
@@ -67,7 +67,7 @@ RecastBuilderConfig bcfg = rcb.build(cfg);
 //This is where we decide if this is a solo NavMesh build or tiled.
 //Tiled will be covered later.
 RecastBuilder rb = new RecastBuilder();
-RecastBuilder.RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
+RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 //Set the parameters needed to build our MeshData using the RecastBuilder results.
 NavMeshDataCreateParamsBuilder paramBuilder = new NavMeshDataCreateParamsBuilder(rbr);
 //Update poly flags from areas.
@@ -227,8 +227,8 @@ RecastConfig cfg = builder
         .withAgentHeight(2.0f)              // h
         //cs and ch should be .1 at min.
         .withCellSize(0.2f)                 // cs=r/2
-        .withCellHeight(0.1f)                // ch=cs/2 but not < .1f
-        .withAgentMaxClimb(0.3f)             // > 2*ch
+        .withCellHeight(0.1f)               // ch=cs/2 but not < .1f
+        .withAgentMaxClimb(0.3f)            // > 2*ch
         .withAgentMaxSlope(45f)
         .withEdgeMaxLen(3.2f)               // r*8
         .withEdgeMaxError(1.3f)             // 1.1 - 1.5
@@ -533,7 +533,7 @@ Up to this point we have gathered the geometry for the NavMesh and used it to in
 //This is where we decide if this is a solo NavMesh build or tiled.
 //Tiled will be covered later.
 RecastBuilder rb = new RecastBuilder();
-RecastBuilder.RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
+RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 ----
 
 

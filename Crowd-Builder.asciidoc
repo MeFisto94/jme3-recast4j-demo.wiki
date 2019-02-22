@@ -2,6 +2,35 @@
 :revnumber:
 :revdate:
 :relfileprefix:
-:imagesdir:
+:imagesdir: images/
 :experimental:
 ifdef::env-github,env-browser[:outfilesuffix: .adoc]
+
+Included in the jme3-recast4j-demo is a Crowd testing gui.
+
+== Basic Use
+
+image::CrowdBuilder.png[CrowdBuilder.png, align="center"]
+
+
+* To open or close the `Crowd Builder`, use the kbd:[F1] key.
+** Closing the `Crowd Builder` will also remove any `Crowds` and `Agent Grids` from the demo.
+* You can drag the builder anywhere on the screen and hide any open panel using the btn:[Expand/Collapse] button.
+* All settings are explained in full detail under each panels btn:[Help] button.
+
+The basic flow for use is.
+
+. Crowd - Set the `Crowd Parameters` and btn:[Start Crowd]. There is no limit on the number of `Crowds` you create.
++
+image::Crowd.png[Crowd.png]
+. Agent Grid - Configure and then btn:[Add Agent Grid]. There is no limit on the number of `Grids` you create.
++
+image::AgentGrid.png[AgentGrid.png]
+. Agent Parameters - Set the `Crowd Agent Parameters` and btn:[Add Grid Crowd].
++
+image::AgentParameters.png[alt]
+
+[NOTE]
+====
+You must first select an `Active Crowd` from the `Active Crowds` list in the `Crowd` panel, and a `Grid` from the `Agent Grid` panel, before you can btn:[Add Grid Crowd].
+====
