@@ -6,9 +6,9 @@
 :experimental:
 ifdef::env-github,env-browser[:outfilesuffix: .adoc]
 
-The jme3-recast4j implementation for jMonkeyEngine is very robust and offers you a plethora  of ways to build your Navigation Mesh.
+The jme3-recast4j implementation for jMonkeyEngine is very robust and offers you a plethora of ways to build your Navigation Mesh. This wiki is not a definitive guide for doing so. If you posess a strong knowledge of the jMonkeyEngine and java, you can use the tests found under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Requirements#additional-resources[Additional Resources] to customize the process explained here.
 
-The steps involved in generating a NavMesh are as follows.
+The basic steps involved in generating a NavMesh are as follows.
 
 *  Decide if you want a solo or tiled NavMesh.
 *  Create an InputGeomProvider object and gather your geometry with GeometryProviderBuilder. Assets can be any of the following types.
@@ -32,12 +32,12 @@ For the Solo tutorial, the examples use a simple box.
 .Solo NavMesh
 [source, java]
 ----
-Box boxMesh = new Box(10f,.1f,10f);
+Box boxMesh = new Box(20f,.1f,20f);
 Geometry boxGeo = new Geometry("Colored Box", boxMesh);
 Material boxMat = new Material(getApplication().getAssetManager(), "Common/MatDefs/Light/Lighting.j3md");
 boxMat.setBoolean("UseMaterialColors", true);
-boxMat.setColor("Ambient", ColorRGBA.Green);
-boxMat.setColor("Diffuse", ColorRGBA.Green);
+boxMat.setColor("Ambient", ColorRGBA.LightGray);
+boxMat.setColor("Diffuse", ColorRGBA.LightGray);
 boxGeo.setMaterial(boxMat);
 ((SimpleApplication) getApplication()).getRootNode().attachChild(boxGeo);
 
@@ -62,7 +62,7 @@ RecastConfig cfg = builder
 //Create a RecastBuilderConfig builder with world bounds of our geometry.
 RecastBuilderConfigBuilder rcb = new RecastBuilderConfigBuilder(boxGeo);
 //Build the configuration object using our cfg.
-RecastBuilderConfig bcfg = rcb.build(cfg);
+RecastBuilderConfig bcfg = rcb.withDetailMesh(true).build(cfg);
 //Step 3. Build our Navmesh data using our gathered geometry and configuration.
 //This is where we decide if this is a solo NavMesh build or tiled.
 //Tiled will be covered later.
@@ -164,6 +164,7 @@ public GeometryProviderBuilder(Node n)
 ----
 
 Provides this Node to the Builder and performs a search through the SceneGraph to gather all Geometries under the node. This uses the default filter: If userData "no_collission" is set, ignore this spatial.
+
 
 == Initialize Configuration
 
@@ -519,8 +520,16 @@ Now that we have our RecastBuilderConfigBuilder configured with the world bounds
 [source, java]
 ----
 //Build the configuration object using our cfg.
-RecastBuilderConfig bcfg = rcb.build(cfg);
+RecastBuilderConfig bcfg = rcb.withDetailMesh(true).build(cfg);
 ----
+
+There are two types of meshes used for pathfinding. The NavMesh is the PolyMesh which has potentially overlapping convex polygons and exists within the context of an axis-aligned bounding box (AABB) with vertices laid out in an evenly spaced grid, based on the values of cs and ch.
+
+The second mesh is PolyMeshDetail which is made up of triangle sub-meshes that provide extra height detail for each polygon in its assoicated polygon mesh. The sub-meshes are stored in the same order as the polygons from the PolyMesh they represent. E.g. PolyMeshDetail sub-mesh 5 is associated with PolyMesh polygon 5.
+
+The NavMesh class supports polygons with up to six sides.  The polygons can get very large when generating meshes for this type of navigation mesh.  This is great for pathfinding search efficiency.  But it can result in loss of height data. Consider a large, unobstructed meadow.  It may be only a single huge polygon. But if the meadow contains a hillock at its center, the hillock's height will be lost. This doesn't matter from the perspective of the pathfinding search. But some navigation use cases require the navigation mesh to follow reasonably close to the surface of the source geometry.  This is what the detail mesh is meant to support.
+
+The detail mesh can be used to add additional vertices to the edges and surface of the navigation mesh polygons. These vertices are ignored for pathfinding. But various NavmeshQuery methods will return heights that are corrected using the detail mesh.
 
 
 == RecastBuilder
@@ -673,4 +682,331 @@ With MeshSetReader, you have your complete NavMesh upon read.
 
 == Tiled NavMesh
 
-WIP
+
+With a tiled NavMesh build, you are breaking up the NavMesh into individual tiles. The first two steps of the tile build are therefore similar to the Solo NavMesh build.
+
+You gather all the geometry needed and merge it into one, then set the configuration for the NavMesh based off that geometry. You do not use a RecastBuilderConfig because this will be created for you during the buildTile process.
+
+Afterwards, you create an empty NavMesh, split the geometry into individual Polymeshes, set each PolyMeshes parameters individually, build the tile and add it to your empty NavMesh.
+
+.Tiled NavMesh
+[source, java]
+----
+//We need to know these variables for the tile NavMeshDataCreateParams
+//object.
+float agentHeight = 2.0f;
+float agentRadius = 0.4f;
+float agentMaxClimb = 0.3f;
+
+Box boxMesh = new Box(20f,.1f,20f);
+Geometry boxGeo = new Geometry("Colored Box", boxMesh);
+Material boxMat = new Material(getApplication().getAssetManager(), "Common/MatDefs/Light/Lighting.j3md");
+boxMat.setBoolean("UseMaterialColors", true);
+boxMat.setColor("Ambient", ColorRGBA.LightGray);
+boxMat.setColor("Diffuse", ColorRGBA.LightGray);
+boxGeo.setMaterial(boxMat);
+((SimpleApplication) getApplication()).getRootNode().attachChild(boxGeo);
+
+//Step 1. Gather our geometry.
+InputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
+//Step 2. Create a Recast configuration object.
+RecastConfigBuilder builder = new RecastConfigBuilder();
+//Instantiate the configuration parameters.
+RecastConfig cfg = builder
+        .withAgentRadius(agentRadius)       // r
+        .withAgentHeight(agentHeight)       // h
+        //cs and ch should be .1 at min.
+        .withCellSize(0.2f)                 // cs=r/2
+        .withCellHeight(0.1f)               // ch=cs/2 but not < .1f
+        .withAgentMaxClimb(agentMaxClimb)   // > 2*ch
+        .withAgentMaxSlope(45f)
+        .withEdgeMaxLen(3.2f)               // r*8
+        .withEdgeMaxError(1.3f)             // 1.1 - 1.5
+        .withDetailSampleDistance(6.0f)     // increase if exception
+        .withDetailSampleMaxError(5.0f)     // increase if exception
+        .withVertsPerPoly(3)
+        .withTileSize(32).build();          // set tile size
+
+//Build all tiles
+RecastBuilder rb = new RecastBuilder();
+RecastBuilderResult[][] rcResult = rb.buildTiles(geomProvider, cfg, 1);
+
+//Set the parameters needed to build our MeshData using the RecastBuilder results.
+int tw = rcResult.length;
+int th = rcResult[0].length;
+
+//Create empty nav mesh.
+NavMeshParams navMeshParams = new NavMeshParams();
+copy(navMeshParams.orig, geomProvider.getMeshBoundsMin());
+navMeshParams.tileWidth = cfg.tileSize * cfg.cs;
+navMeshParams.tileHeight = cfg.tileSize * cfg.cs;
+navMeshParams.maxTiles = tw * th;
+navMeshParams.maxPolys = 32768;
+NavMesh navMesh = new NavMesh(navMeshParams, 3);
+//Add tiles to nav mesh
+for (int y = 0; y < th; y++) {
+    for (int x = 0; x < tw; x++) {
+        PolyMesh pmesh = rcResult[x][y].getMesh();
+        if (pmesh.npolys == 0) {
+                continue;
+        }
+
+        //Update poly flags from areas.
+        for (int i = 0; i < pmesh.npolys; ++i) {
+            if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GROUND
+                    || pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GRASS
+                    || pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_ROAD) {
+                pmesh.flags[i] = SampleAreaModifications.SAMPLE_POLYFLAGS_WALK;
+            } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_WATER) {
+                pmesh.flags[i] = SampleAreaModifications.SAMPLE_POLYFLAGS_SWIM;
+            } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_DOOR) {
+                pmesh.flags[i] = SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
+                        | SampleAreaModifications.SAMPLE_POLYFLAGS_DOOR;
+            }
+            if (pmesh.areas[i] > 0) {
+                pmesh.areas[i]--;
+            }
+        }
+        //Create empty parameters object to set params.
+        NavMeshDataCreateParams params = new NavMeshDataCreateParams();
+        params.verts = pmesh.verts;
+        params.vertCount = pmesh.nverts;
+        params.polys = pmesh.polys;
+        params.polyAreas = pmesh.areas;
+        params.polyFlags = pmesh.flags;
+        params.polyCount = pmesh.npolys;
+        params.nvp = pmesh.nvp;
+        //Save detail mesh data.
+        PolyMeshDetail dmesh = rcResult[x][y].getMeshDetail();
+        params.detailMeshes = dmesh.meshes;
+        params.detailVerts = dmesh.verts;
+        params.detailVertsCount = dmesh.nverts;
+        params.detailTris = dmesh.tris;
+        params.detailTriCount = dmesh.ntris;
+        params.walkableHeight = agentHeight;
+        params.walkableRadius = agentRadius;
+        params.walkableClimb = agentMaxClimb;
+        params.bmin = pmesh.bmin;
+        params.bmax = pmesh.bmax;
+        params.cs = cfg.cs;
+        params.ch = cfg.ch;
+        params.tileX = x;
+        params.tileY = y;
+        params.buildBvTree = true;
+        //add tile to navMesh.
+        navMesh.addTile(NavMeshBuilder.createNavMeshData(params), 0, 0);
+    }
+}
+
+try {
+    //Native format using tiles.
+    MeshSetWriter msw = new MeshSetWriter();
+    msw.write(new FileOutputStream(new File("myNavMesh.nm")), navMesh, ByteOrder.BIG_ENDIAN, false);
+    //Or read in saved NavMesh.
+    MeshSetReader msr = new MeshSetReader();
+    NavMesh navMeshFromSaved = msr.read(new FileInputStream("myNavMesh.nm"), 3);
+}  catch (IOException ex) {
+    LOG.info("{} {}", CrowdBuilderState.class.getName(), ex);
+}
+----
+
+== RecastConfig
+
+
+Our RecastConfig build has only one minor change over the Solo NavMesh build. We set the tile size for the NavMesh.
+
+[source, java]
+----
+        .withTileSize(32).build();          // set tile size
+----
+
+The thing to note is tile size is in Voxels. You should select a tile size that will keep your overall grid below 156 tiles for best build performance. This will keep your total build times below half a second or less for most builds but is not guaranteed. The complexity of the geometry and number of triangles can greatly increase build times. An 2048 x 2048 containing 3500 plus tiles at half a second per tile takes about thirty minutes to build for example.
+
+
+== RecastBuilder
+
+
+The RecastBuilder is where you break up the geometry into tiles.
+
+[source, java]
+----
+//Build all tiles
+RecastBuilder rb = new RecastBuilder();
+RecastBuilderResult[][] rcResult = rb.buildTiles(geomProvider, cfg, 1);
+----
+
+Pass your gathered geometry and configuration to the buildTiles() method to build the tiles. The returned RecastBuilderResult holds each individual PolyMesh and PolyMeshDetail that were cut from the geometry based on the configuration.
+
+A feature of the buildTiles() method is the ability to break up the workload among threads. For most use, one thread is fine, as we use here with the last parameter for the method.
+
+The RecastBuilder accepts an optional RecastBuilderProgressListener that will report the tile number and total tiles for each build. You can set timers on this and determine, with pretty good accuracy, total build times for larger builds.
+
+.Example RecastBuilderProgressListener
+[source, java]
+----
+private class ProgressListen implements RecastBuilderProgressListener {
+
+    private long time = System.nanoTime();
+    private long elapsedTime;
+    private long avBuildTime;
+    private long estTotalTime;
+    private long estTimeRemain;
+    private long buildTimeNano;
+    private long elapsedTimeHr;
+    private long elapsedTimeMin;
+    private long elapsedTimeSec;
+    private long totalTimeHr;
+    private long totalTimeMin;
+    private long totalTimeSec;
+    private long timeRemainHr;
+    private long timeRemainMin;
+    private long timeRemainSec;
+
+    @Override
+    public void onProgress(int completed, int total) {
+        elapsedTime += System.nanoTime() - time;
+        avBuildTime = elapsedTime/(long)completed;
+        estTotalTime = avBuildTime * (long)total;
+        estTimeRemain = estTotalTime - elapsedTime;
+
+        buildTimeNano = TimeUnit.MILLISECONDS.convert(avBuildTime, TimeUnit.NANOSECONDS);
+        System.out.printf("Completed %d[%d] Average [%dms] ", completed, total, buildTimeNano);
+
+        elapsedTimeHr = TimeUnit.HOURS.convert(elapsedTime, TimeUnit.NANOSECONDS) % 24;
+        elapsedTimeMin = TimeUnit.MINUTES.convert(elapsedTime, TimeUnit.NANOSECONDS) % 60;
+        elapsedTimeSec = TimeUnit.SECONDS.convert(elapsedTime, TimeUnit.NANOSECONDS) % 60;
+        System.out.printf("Elapsed Time [%02d:%02d:%02d] ", elapsedTimeHr, elapsedTimeMin, elapsedTimeSec);
+
+        totalTimeHr = TimeUnit.HOURS.convert(estTotalTime, TimeUnit.NANOSECONDS) % 24;
+        totalTimeMin = TimeUnit.MINUTES.convert(estTotalTime, TimeUnit.NANOSECONDS) % 60;
+        totalTimeSec = TimeUnit.SECONDS.convert(estTotalTime, TimeUnit.NANOSECONDS) % 60;
+        System.out.printf("Estimated Total [%02d:%02d:%02d] ", totalTimeHr, totalTimeMin, totalTimeSec);
+
+        timeRemainHr = TimeUnit.HOURS.convert(estTimeRemain, TimeUnit.NANOSECONDS) % 24;
+        timeRemainMin = TimeUnit.MINUTES.convert(estTimeRemain, TimeUnit.NANOSECONDS) % 60;
+        timeRemainSec = TimeUnit.SECONDS.convert(estTimeRemain, TimeUnit.NANOSECONDS) % 60;
+        System.out.printf("Remaining Time [%02d:%02d:%02d]%n", timeRemainHr, timeRemainMin, timeRemainSec);
+
+        //reset time
+        time = System.nanoTime();
+    }
+
+}
+----
+
+To use this, just create the object and pass it to the RecastBuilder constructor.
+
+[source, java]
+----
+// Build all tiles
+RecastBuilder rb = new RecastBuilder(new ProgressListen());
+----
+
+Once you have your RecastBuilderResult, you can begin the process of setting the parameters and adding the tiles to the NavMesh. Before you move onto that, you set your grid width and height based on the returned results.
+
+[source, java]
+----
+//Set the parameters needed to build our MeshData using the RecastBuilder results.
+int tw = rcResult.length;
+int th = rcResult[0].length;
+----
+
+
+== NavMesh
+
+As was stated before, our Geometry has been chopped up into individual PolyMeshes and each is now referenced in our RecastBuilderResult. We now need to create an empty NavMesh and set its parameters before we can add the tiles to it using these PolyMeshes. Use your configuration and geometry objects to gather the data.
+
+[source, java]
+----
+//Create empty nav mesh.
+NavMeshParams navMeshParams = new NavMeshParams();
+copy(navMeshParams.orig, geomProvider.getMeshBoundsMin());
+navMeshParams.tileWidth = cfg.tileSize * cfg.cs;
+navMeshParams.tileHeight = cfg.tileSize * cfg.cs;
+navMeshParams.maxTiles = tw * th;
+navMeshParams.maxPolys = 32768;
+NavMesh navMesh = new NavMesh(navMeshParams, 3);
+----
+
+A note on navMeshParams.maxTiles. You must allot the number of tiles you expect to build for the Navmesh. You can do this by setting any arbitrary number but if you do not allot enough tiles, an exception will be thrown. The easiest way to assure there will be no exception is to multiply the width times height of the grid. This does not guarantee an exact match of tiles built since some PolyMeshes may be unwalkable.
+
+
+== Adding Tiles
+
+
+The RecastBuilderResult contains the PolyMeshes you need to build each tile. The build process is one of cycling through the PolyGons, skipping any that are not walkable, then setting parameters for each and adding each to the NavMesh. The
+RecastBuilderResult can be looked at in essence as a grid where y = row, x = column.
+
+[source, java]
+----
+//Add tiles to nav mesh
+for (int y = 0; y < th; y++) {
+    for (int x = 0; x < tw; x++) {
+        PolyMesh pmesh = rcResult[x][y].getMesh();
+        if (pmesh.npolys == 0) {
+                continue;
+        }
+
+        //Update poly flags from areas.
+        for (int i = 0; i < pmesh.npolys; ++i) {
+            if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GROUND
+                    || pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GRASS
+                    || pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_ROAD) {
+                pmesh.flags[i] = SampleAreaModifications.SAMPLE_POLYFLAGS_WALK;
+            } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_WATER) {
+                pmesh.flags[i] = SampleAreaModifications.SAMPLE_POLYFLAGS_SWIM;
+            } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_DOOR) {
+                pmesh.flags[i] = SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
+                        | SampleAreaModifications.SAMPLE_POLYFLAGS_DOOR;
+            }
+            if (pmesh.areas[i] > 0) {
+                pmesh.areas[i]--;
+            }
+        }
+        //Create empty parameters object to set params.
+        NavMeshDataCreateParams params = new NavMeshDataCreateParams();
+        params.verts = pmesh.verts;
+        params.vertCount = pmesh.nverts;
+        params.polys = pmesh.polys;
+        params.polyAreas = pmesh.areas;
+        params.polyFlags = pmesh.flags;
+        params.polyCount = pmesh.npolys;
+        params.nvp = pmesh.nvp;
+        //Save detail mesh data.
+        PolyMeshDetail dmesh = rcResult[x][y].getMeshDetail();
+        params.detailMeshes = dmesh.meshes;
+        params.detailVerts = dmesh.verts;
+        params.detailVertsCount = dmesh.nverts;
+        params.detailTris = dmesh.tris;
+        params.detailTriCount = dmesh.ntris;
+        params.walkableHeight = agentHeight;
+        params.walkableRadius = agentRadius;
+        params.walkableClimb = agentMaxClimb;
+        params.bmin = pmesh.bmin;
+        params.bmax = pmesh.bmax;
+        params.cs = cfg.cs;
+        params.ch = cfg.ch;
+        params.tileX = x;
+        params.tileY = y;
+        params.buildBvTree = true;
+        //add tile to navMesh.
+        navMesh.addTile(NavMeshBuilder.createNavMeshData(params), 0, 0);
+    }
+}
+----
+
+Notice that you have to check the PolyMesh (NavMesh) for the existance of polys.
+
+[source, java]
+----
+PolyMesh pmesh = rcResult[x][y].getMesh();
+if (pmesh.npolys == 0) {
+        continue;
+}
+----
+
+This is because some PolyMeshes may return as unwalkable so you need to skip creating the tile. This is also why `navMeshParams.maxTiles` is just a generic setting.
+
+The rest of the loop is normal parameter setting and the variables show you where to pull the data from.
+
+Lastly, as is done with Solo NavMesh, you create the MeshData object and pass it to the addTile() method. The data is designed so that you can save it directly to disk, and read back and add the tile. You can also just save the NavMesh when done.
