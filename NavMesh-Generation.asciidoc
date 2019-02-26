@@ -25,7 +25,16 @@ The basic steps involved in generating a NavMesh are as follows.
 
 
 == Solo or Tiled NavMesh
-You can build a solo NavMesh or break it up into tiles for tile cache loading. Solo NavMeshes are actually just one large tile vs many smaller tiles. You can build any tile on the fly but the larger the tile, the longer it takes to build so for things that require speed like dynamic terrain changes, tiles are the only way to go. Both types are covered in this wiki.
+
+You can build a solo NavMesh or break it up into tiles for tile cache loading. Solo NavMeshes are actually just one large tile vs many smaller tiles. You can build any tile on the fly but the smaller the tile size, the longer it takes to build the entire NavMesh. Both types are covered in this wiki.
+
+There are some limitations which will help you decide which to use. Polygons have their vertex indices stored as unsigned shorts, which means that there can be up to 65536 vertices per each navigation mesh tile. The detail meshes index
+polygons using unsigned short also, so in practice that is the max number of navmesh polygons per tile. If you need to have more polygons or verts, then you should split your world in tiles.
+
+If you have really big world, be aware of floating-point accuracy. Detour works well when coordinates are in the range of -4000..4000, although you may get some inaccuracies at those extremes.
+
+
+== Solo NavMesh
 
 For the Solo tutorial, the examples use a simple box.
 
@@ -820,7 +829,7 @@ Our RecastConfig build has only one minor change over the Solo NavMesh build. We
         .withTileSize(32).build();          // set tile size
 ----
 
-The thing to note is tile size is in Voxels. You should select a tile size that will keep your overall grid below 156 tiles for best build performance. This will keep your total build times below half a second or less for most builds but is not guaranteed. The complexity of the geometry and number of triangles can greatly increase build times. An 2048 x 2048 containing 3500 plus tiles at half a second per tile takes about thirty minutes to build for example.
+The thing to note is tile size is in Voxels. You should select a tile size which nicely balances the tile calculation time and the granularity needed for example to load or unload tiles. The complexity of the geometry and number of triangles can greatly increase build times. An 2048 x 2048 containing 3500 plus tiles at half a second per tile takes about thirty minutes to build for example. If you want to use the tiles just to cover large terrain, it's suggested to use something between 128-512 for tile size. Test out a couple of different sizes and see which works the best (fastest to build, cleanest navmesh, etc). If you're planning to rebuild tiles during runtime, then a good range is 16-64.
 
 
 == RecastBuilder
