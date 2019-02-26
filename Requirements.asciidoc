@@ -59,3 +59,16 @@ dependencies {
     compile files("jme3-recast4j.jar")
   }
 ----
+
+== Additional Resources
+
+.Other Documentation
+* link:http://www.stevefsp.org/projects/rcndoc/prod/[Recast Online Documentation] - This is the C++ documentation for the Recast project itself.
+
+The Recast tests are pretty much the only tools you have for learning the library. They require a good knowledge of jMonkeyEngine and java to properly implement since documentation for the library is scarce.
+
+.Test Links
+* link:https://github.com/ppiastucki/recast4j/tree/eeaacb5d8076a658d0c16e2b0b443f2d30367307/detour/src/test/java/org/recast4j/detour[Detour Tests]
+* link:https://github.com/ppiastucki/recast4j/tree/eeaacb5d8076a658d0c16e2b0b443f2d30367307/detourcrowd/src/test/java/org/recast4j/detour/crowd[Crowd Tests]
+* link:https://github.com/ppiastucki/recast4j/tree/eeaacb5d8076a658d0c16e2b0b443f2d30367307/detourtilecache/src/test/java/org/recast4j/detour/tilecache[Tile Cache Tests]
+* link:https://github.com/ppiastucki/recast4j/tree/eeaacb5d8076a658d0c16e2b0b443f2d30367307/recast/src/test/java/org/recast4j/recast[Recast Tests]
