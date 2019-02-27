@@ -28,9 +28,14 @@ image::Crowd.png[Crowd.png]
 image::AgentGrid.png[AgentGrid.png]
 . Agent Parameters - Set the `Crowd Agent Parameters` and btn:[Add Grid Crowd].
 +
+--
 image::AgentParameters.png[alt]
 
 [NOTE]
 ====
 You must first select an `Active Crowd` from the `Active Crowds` list in the `Crowd` panel, and a `Grid` from the `Agent Grid` panel, before you can btn:[Add Grid Crowd].
 ====
+--
++
+. With a selected Crowd, either enter a target manually, or hover your mouse over where you wish to set the target and press the kbd:[Shift] key.
+. Press the btn:[Set Target] button to set the crowd into motion. 
