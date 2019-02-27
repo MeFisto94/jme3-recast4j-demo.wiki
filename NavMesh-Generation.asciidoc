@@ -249,14 +249,12 @@ RecastConfig cfg = builder
 
 Here is a breakdown of the parameters and methods to set them with their defaults.
 
-[cols=".<2, 15, 60",options="header"]
+[cols=2, 8, options="header"]
 |===
 a|Method(default)
-a|Limit / Unit
 a|Description
 
 a|withPartitionType(WATERSHED)
-|
 a|Partition the heightfield so that we can use a simple algorithm later to triangulate the walkable areas.
 
 There are 3 partitioning methods, each with some pros and cons:
@@ -284,8 +282,9 @@ There are 3 partitioning methods, each with some pros and cons:
 *  Can be slow and create a bit ugly tessellation (still better than monotone) if you have large open areas with small obstacles. (not a problem if you use tiles)
 * Good choice to use for tiled navMesh with medium and small sized tiles.
 
-a|withCellSize(0.3f)
-|[Limit: > 0] [Units: wu]
+a|withCellSize(0.3f) +
+
+`[Limit: > 0] [Units: wu]`
 a|Rasterized cell size. The width and depth of the cell columns that make up voxel fields. Cells are laid out on the width/depth plane of voxel fields.
 
 *  Width is associated with the x-axis of the source geometry.
@@ -299,8 +298,10 @@ Typical settings:
 *  indoors = agentRadius/3
 *  very small cells = agentRadius/> 3
 
-a|withCellHeight(0.2f)
-|[Limit: > 0][Units: wu]
+
+a|withCellHeight(0.2f) +
+
+`[Limit: > 0] [Units: wu]`
 a|Rasterized cell height. Height is associated with the y-axis of the source geometry. A smaller value allows for the final mesh to more closely match the source geometry at a potentially higher processing cost. Unlike cellSize, using a lower value for cellHeight does not significantly increase memory use.
 
 *  This is a core configuration value that impacts almost all other parameters.
@@ -309,22 +310,25 @@ a|Rasterized cell height. Height is associated with the y-axis of the source geo
 
 Typical setting: cellSize/2
 
-a|withAgentHeight(2.0f)
-|[Limit: >= 3][Units: vx]
+a|withAgentHeight(2.0f) +
+
+`[Limit: >= 3] [Units: vx]`
 a|Represents the minimum floor to ceiling height that will still allow the floor area to be considered traversable. It permits detection of overhangs in the geometry that make the geometry below become unwalkable.
 
 *  This value should be at least two times the value of cellHeight in order to get good results.
 
-a|withAgentRadius(0.6f)
-|[Limit: >=0] [Units:vx]
+a|withAgentRadius(0.6f) +
+
+`[Limit: >=0] [Units:vx]`
 a|Sets the radius of the typical agent. Represents the closest any part of a mesh can get to an obstruction in the source geometry. Usually this value is set to the maximum bounding radius of agents utilizing the meshes for navigation decisions. Extreme outliers should have their own NavMesh.
 
 *  If this value is greater than zero, the navmesh will be shrunken by the agent radius. The shrinking is done in voxel representation, so some precision is lost there. This step allows simpler checks at run time. If you want to have tight fit navmesh, use zero radius.
 **  This means it affects and is used for culling in heightFields as well.
 *  This value must be greater than cellSize to have an effect.
 
-a|withAgentMaxClimb(0.9f)
-|[Limit: >=0] [Units: vx]
+a|withAgentMaxClimb(0.9f) +
+
+`[Limit: >=0] [Units: vx]`
 a|Represents the maximum ledge height that is considered to still be traversable. Prevents minor deviations in height from improperly showing as obstructions. Permits detection of stair-like structures, curbs, etc.
 
 --
@@ -335,56 +339,64 @@ a|Represents the maximum ledge height that is considered to still be traversable
 Otherwise the resolution of the voxel field may not be high enough to accurately detect traversable ledges. Ledges may merge, effectively doubling their step height. This is especially an issue for stairways.
 --
 
-a|withAgentMaxSlope(45f)
-|[Limits: 0 <= value < 90] [Units: Degrees]
+a|withAgentMaxSlope(45f) +
+
+`[Limits: 0 <= value < 90] [Units: Degrees]`
 a|The maximum slope that is considered traversable.
 
-a|withRegionMinSize(8)
-|[Limit: >=0] [Units: vx]
+a|withRegionMinSize(8) +
+
+`[Limit: >=0] [Units: vx]`
 a|The minimum region size for unconnected (island) regions. (smaller regions will be deleted)
 
-a|withRegionMergeSize(20)
-|[Limit: >=0] [Units: vx]
+a|withRegionMergeSize(20) +
+
+`[Limit: >=0] [Units: vx]`
 a|Any regions smaller than this size will, if possible, be merged with larger regions.
 
-a|withEdgeMaxLen(12f)
-|[Limit: >=0] [Units: vx]
+a|withEdgeMaxLen(12f) +
+
+`[Limit: >=0] [Units: vx]`
 a|Maximum contour edge length. The maximum length of polygon edges that represent the border of meshes.
 
 *  Adjust to decrease dangling errors.
 
 Typical setting: agentRadius * 8
 
-a|withEdgeMaxError(1.3f)
-|[Limit: >=0][Units: vx]
+a|withEdgeMaxError(1.3f) +
+
+`[Limit: >=0] [Units: vx]`
 a|Maximum distance error from contour to cells. The maximum distance the edges of meshes may deviate from the source geometry. A lower value will result in mesh edges following the xz-plane geometry contour more accurately at the expense of an increased triangle count.
 
 Typical setting: 1.1 to 1.5 for best results. 1.1 takes 2x as long to generate mesh as 1.5.
 
-a|withVertsPerPoly(6)
-|[Limit: >= 3]
+a|withVertsPerPoly(6) +
+
+`[Limit: >= 3]`
 a|The maximum number of vertices per polygon for polygons generated during the voxel to polygon conversion process.
 
-a|withDetailSampleDistance(6f)
-|[Limits: 0 or >= 0.9] [Units: wu]
+a|withDetailSampleDistance(6f) +
+
+`[Limits: 0 or >= 0.9] [Units: wu]`
 a|Sets the sampling distance to use when matching the detail mesh to the surface of the original geometry. Higher values result in a detail mesh that conforms more closely to the original geometries surface at the cost of a higher final triangle count and higher processing cost.
 
 The difference between this parameter and edgeMaxError is that this parameter operates on the height rather than the xz-plane. It also matches the entire detail mesh surface to the contour of the original geometry. edgeMaxError only matches edges of meshes to the contour of the original geometry.
 
 *  Increase to reduce dangling errors at the cost of accuracy.
 
-a|withDetailSampleMaxError(1f)
-|[Limit: >=0] [Units: wu]
+a|withDetailSampleMaxError(1f) +
+
+`[Limit: >=0] [Units: wu]`
 a|The maximum distance the surface of the detail mesh may deviate from the surface of the original geometry.
 
 *  Increase to reduce dangling errors at the cost of accuracy.
 
-a|withTileSize(0)
-|[Limit: >= 0] [Units: vx]
+a|withTileSize(0) +
+
+`[Limit: >= 0] [Units: vx]`
 a|The width/height size of tile's on the xz-plane.
 
 a|withWalkableAreaMod(SAMPLE_AREAMOD_GROUND)
-|
 a|These are flag types you set for the polygons of an area. You use these flags for filtering during pathfinding and can also poll the area to apply actions to your agents based on the type found.
 
 See:  <<NavMesh-Generation#area-modifications,Area Modifications>> for more information.
