@@ -37,5 +37,5 @@ You must first select an `Active Crowd` from the `Active Crowds` list in the `Cr
 ====
 --
 +
-. With a selected Crowd, either enter a target manually, or hover your mouse over where you wish to set the target and press the kbd:[Shift] key.
-. Press the btn:[Set Target] button to set the crowd into motion. 
+. Either enter a target manually, or hover your mouse over where you wish to set the target and press the kbd:[Shift] key.
+. With a `Crowd` selected from the `Active Crowds` list in step one, press the btn:[Set Target] button to set the crowd into motion. 
