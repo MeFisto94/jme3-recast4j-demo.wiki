@@ -10,7 +10,7 @@ The jme3-recast4j-demo is a gradle project and as such the easiest way to get st
 
 Currently, you will need to include a pre-built jar of jme3-recast4j in the top folder of your project. One is included with the demo but may become stale at times.
 
-The individual projects and their respective requirements can be found by following these links.
+The individual projects and their respective requirements used in this demo can be found by following these links.
 
 * link:https://github.com/MeFisto94/jme3-recast4j[jme3-recast4j] - Abstractional Bindings to use recast4j (a java only port of recast+detour) in jMonkeyEngine 3.
 * link:https://github.com/jMonkeyEngine/jmonkeyengine[jmonkeyengine] - A complete 3D game development suite written purely in Java.
@@ -66,7 +66,7 @@ dependencies {
 .Other Documentation
 * link:http://www.stevefsp.org/projects/rcndoc/prod/[Recast Online Documentation] - This is the C++ documentation for the Recast project itself.
 
-The Recast tests are pretty much the only tools you have for learning the library. They require a good knowledge of jMonkeyEngine and java to properly implement since documentation for Recast4j is scarce.
+The Recast tests are pretty much the only tools you have for learning the library since documentation for Recast4j is scarce. They require a good knowledge of jMonkeyEngine and java to properly implement but are required reading. 
 
 .Test Links
 * link:https://github.com/ppiastucki/recast4j/tree/eeaacb5d8076a658d0c16e2b0b443f2d30367307/detour/src/test/java/org/recast4j/detour[Detour Tests]
