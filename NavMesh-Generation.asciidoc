@@ -6,7 +6,7 @@
 :experimental:
 ifdef::env-github,env-browser[:outfilesuffix: .adoc]
 
-The jme3-recast4j implementation for jMonkeyEngine is very robust and offers you a plethora of ways to build your Navigation Mesh. This wiki is not a definitive guide for doing so. If you posess a strong knowledge of the jMonkeyEngine and java, you can use the tests found under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Requirements#additional-resources[Additional Resources] to customize the process explained here.
+The jme3-recast4j implementation for jMonkeyEngine is very robust and offers you a plethora of ways to build your navigation mesh. This wiki is not a definitive guide for doing so. If you posess a strong knowledge of the jMonkeyEngine and java, you can use the tests found under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Requirements#additional-resources[Additional Resources] to customize the process explained here.
 
 The basic steps involved in generating a NavMesh are as follows.
 
@@ -128,7 +128,7 @@ try {
 InputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
 ----
 
-How you get your assets for the build process is entirely up to your personal preference. Typically, you will load your scaled, translated, rotated game assets as usual with the assetManager. You then use link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Recast/GeometryProviderBuilder.java[GeometryProviderBuilder] to gather geometries together and merge them into one mesh using one of the constructors for the class or supply the final mesh yourself. You use the returned InputGeomProvider to get your min and max bounds from the merged mesh to pass to RecastBuilder. The object also contains a list of the geometry.
+How you get your assets for the build process is entirely up to your personal preference. Typically, you will load your scaled, translated, rotated game assets as usual with the assetManager. You then use link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Recast/GeometryProviderBuilder.java[GeometryProviderBuilder] to gather geometries together and merge them into one mesh using one of the constructors for the class or supply the final mesh yourself. You use the returned `InputGeomProvider` to get your min and max bounds from the merged mesh to pass to `RecastBuilder`. The object also contains a list of the geometry.
 
 NavMesh building is not going to be included in your release build. Once the NavMeshes are generated you will save them, as is described in the <<NavMesh-Generation#saving-and-loading,Saving and Loading>> topic, and remove any code related to the build process.
 
@@ -184,14 +184,14 @@ After gathering your geometries, you next will create the NavMesh configuration.
 
 The basic decision-making process for setting these parameters goes as follows.
 
-.  Decide the size of your character "capsule". For example if you are using meters as units in your game world, a good size of human sized characters might be radius (r) r=0.4, height (h) h=2.0.
+.  Decide the size of your character "`capsule`". For example if you are using meters as units in your game world, a good size of human sized characters might be radius (r) r=0.4, height (h) h=2.0.
 .  The voxelization cell size (cs) will be derived from step 1. Usually good values for cs are r/2 or r/3. In outdoor environments, r/2 might be enough, indoors you sometimes want the extra precision and you
 might choose to use r/3 or smaller.
  .  The voxelization cell height (ch) is defined separately in order to allow greater precision in height tests. Good starting point for ch is cs/2. If you get small holes where there are discontinuities in the height (steps), you may want to decrease cell height.
  .  Set the agentMaxClimb. This should be greater than two times cellHeight. This is what determines how the navmesh will climb steps or curbs.
  .  Set the parameter agentMaxSlope. This is used before voxelization to check if the slope of a triangle is too high and whether those polygons will be given the unwalkable flag. You may tweak the triangle flags yourself too, for example if you wish to make certain objects or materials unwalkable. The parameter is in radians.
 .  Set edgeMaxLen. In certain cases really long outer edges may decrease the triangulation results. Sometimes this can be remedied by just tesselating the long edges. The parameter edgeMaxLen defines the max edge length in voxel coordinates. A good value for edgeMaxLen is something like r*8. A good way to tweak this value is to first set it really high and see if your data creates long edges. If so, then try to find as big value as possible which happens to create those few extra vertices which makes the tessellation  better.
-.  Set edgeMaxError. When the rasterized areas are converted back to vectorized representation the edgeMaxError describes how loosely the simplification is done (the simplification is Douglas-Peucker, so this value describes the max deviation in voxels). Good values are between 1.1-1.5 (1.3 usually yield good results). If the value is less, some stair-casing starts to appear at the edges and if it is more than that, the simplification starts to cut some corners.
+.  Set edgeMaxError. When the rasterized areas are converted back to vectorized representation the edgeMaxError describes how loosely the simplification is done (the simplification is link:https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm[Douglas-Peucker], so this value describes the max deviation in voxels). Good values are between 1.1-1.5 (1.3 usually yield good results). If the value is less, some stair-casing starts to appear at the edges and if it is more than that, the simplification starts to cut some corners.
 
 The jme3-recast4j wrapper has an optional build method that will create some settings for you based on the recommended settings above.
 [source, java]
@@ -434,9 +434,9 @@ public class SampleAreaModifications {
 }
 ----
 
-Area modifications are broken down into Area Types and Ability Flags. The Area Type specifies the cost to travel across the polygon and Ability Flag specifies if the agent can travel through the area at all. There are 64 Area Types and 16 Ability Flags. Area Types consist of an int value and int mask while flags are binary power of two.
+Area modifications are broken down into `Area Types` and `Ability Flags`. The `Area Type` specifies the cost to travel across the polygon and `Ability Flag` specifies if the agent can travel through the area at all. There are 64 `Area Types` and 16 `Ability Flags`. Types consist of an int value and int mask while flags are binary power of two.
 
-Jme3-recast4j includes a basic implementation of these flags to demonstrate how to use them. The actual abilities and area types are specified by you and the game you design.
+Jme3-recast4j includes a basic implementation of these flags to demonstrate how to use them. The actual abilities and types are specified by you and the game you design.
 
 TODO: WIP to explain detailed use for Area Modifications during build process with materials.
 
@@ -453,7 +453,7 @@ Filtering for path finding is covered in more detail under link:https://github.c
 RecastBuilderConfigBuilder rcb = new RecastBuilderConfigBuilder(boxGeo);
 ----
 
-The RecastBuilderConfigBuilder constructor will accept spatials, nodes, geometry, or meshes. The main purpose of these constructors is determining the min and max bounds for the object you are using for your NavMesh. The builder will use this and the RecastConfig to build the RecastBuilderConfig.
+The `RecastBuilderConfigBuilder` constructor will accept spatials, nodes, geometry, or meshes. The main purpose of these constructors is determining the min and max bounds for the object you are using for your NavMesh. The builder will use this and the `RecastConfig` to build the `RecastBuilderConfig`.
 
 .Known Bounds Example
 [source, java]
@@ -461,7 +461,7 @@ The RecastBuilderConfigBuilder constructor will accept spatials, nodes, geometry
 public RecastBuilderConfigBuilder(Vector3f minBounds, Vector3f maxBounds)
 ----
 
-With this constructor, you have already gathered the information for the min and max bounds. You can get this information from the InputGeomProvider object as is done in the following Solo NavMesh example.
+With this constructor, you have already gathered the information for the min and max bounds. You can get this information from the `InputGeomProvider` object as is done in the following example.
 
 [source, java]
 ----
@@ -522,7 +522,7 @@ This constructor will use the appropriate instance type (geometry or node) to de
 RecastBuilderConfig bcfg = rcb.withDetailMesh(true).build(cfg);
 ----
 
-Now that we have our RecastBuilderConfigBuilder configured with the world bounds, we use it to build the RecastBuilderConfig that will be passed to our RecastBuilder. This is the Recast specific object that our builder will use to generate the parameters for our MeshData.
+Now that we have our `RecastBuilderConfigBuilder` configured with the world bounds, we use it to build the `RecastBuilderConfig` that will be passed to our `RecastBuilder`. This is the Recast specific object that our builder will use to generate the parameters for our MeshData.
 
 There are two types of meshes used for pathfinding.
 
@@ -530,8 +530,8 @@ There are two types of meshes used for pathfinding.
 * PolyMeshDetail - This is made up of triangle sub-meshes that provide extra height detail for each polygon in its assoicated PolyMesh. The sub-meshes are stored in the same order as the polygons from the PolyMesh they represent. E.g. PolyMeshDetail sub-mesh 5 is associated with PolyMesh polygon 5.
 +
 An explaination of the PolyMeshDetail from the author of link:http://www.critterai.org/projects/cainav/[CAINav].
-
 +
+
 [quote, Stephen Pratt, CAINav ]
 ____
 The NavMesh class supports polygons with up to six sides.  The polygons can get very large when generating meshes for this type of navigation mesh.  This is great for pathfinding search efficiency.  But it can result in loss of height data.
@@ -553,7 +553,7 @@ RecastBuilder rb = new RecastBuilder();
 RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 ----
 
-Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the RecastBuilder and pass our geometry (InputGeomProvider object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData. This is where you decide if you are building a Solo or Tiled NavMesh as well.
+Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the `RecastBuilder` and pass our geometry (`InputGeomProvider` object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData. This is where you decide if you are building a Solo or Tiled NavMesh as well.
 
 
 === NavMeshDataCreateParams
@@ -581,7 +581,7 @@ for (int i = 0; i < pmesh.npolys; ++i) {
 }
 ----
 
-The NavMeshDataCreateParamsBuilder is where you set the Ability Flags discussed in the Area Modifications topic. The way polygon flag filtering works for path finding is that you specify certain flags, which must be on (included), and certain flags which must not be on (excluded) for a polygon to be valid.
+The `NavMeshDataCreateParamsBuilder` is where you set the `Ability Flags` discussed in the <<NavMesh-Generation#area-modifications,Area Modifications>> topic. The way polygon flag filtering works for path finding is that you specify certain flags, which must be on (included), and certain flags which must not be on (excluded) for a polygon to be valid.
 
 The flag setting methods are as follows:
 
@@ -590,21 +590,21 @@ The flag setting methods are as follows:
 public NavMeshDataCreateParamsBuilder withPolyFlags(int id, int flags)
 ----
 
-With this method, you set a single flag, as in the example above with SAMPLE_POLYFLAGS_WALK. We are saying this polygon has the Ability to walk (ground, grass, road).
+With this method, you set a single flag, as in the example above with `SAMPLE_POLYFLAGS_WALK`. We are saying this polygon has the Ability to walk (ground, grass, road).
 
 [source, java]
 ----
 public NavMeshDataCreateParamsBuilder withPolyFlags(int id, int flags)
 ----
 
-With this method, you set multiple flags on a polygon. In our example we used two flags, SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR for a door. With these flags we are saying we have the Ability to walk (ground, grass, road) and this is a door.
+With this method, you set multiple flags on a polygon. In our example we used two flags, `SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR` for a door. With these flags we are saying we have the ability to walk (ground, grass, road) and this is a door.
 
 [source, java]
 ----
 public NavMeshDataCreateParamsBuilder withPolyFlagsAll(int flags)
 ----
 
-With this method, you don't use any loop to set them individually. We are setting the flags attribute for all polygons. Using the door example, this means every polygon in this polyMesh would have SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR set.
+With this method, you don't use any loop to set them individually. We are setting the flags attribute for all polygons. Using the door example, this means every polygon in this polyMesh would have `SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR` set.
 
 [source, java]
 ----
@@ -656,16 +656,16 @@ MeshSetWriter msw = new MeshSetWriter();
 msw.write(new FileOutputStream(new File("myNavMesh.nm")), navMesh, ByteOrder.BIG_ENDIAN, false);
 ----
 
-You will normally be pre-building the NavMesh and either saving it's MeshData or the entire NavMesh for later use. You save your built navMesh using either MeshDataWriter or MeshSetWriter.
+You will normally be pre-building the NavMesh and either saving it's MeshData or the entire NavMesh for later use. You save your built navMesh using either `MeshDataWriter` or `MeshSetWriter`.
 
-MeshDataWriter saves the MeshData only, which is a more compressed file format than MeshSetWriter produces. MeshSetWriter files use MeshDataWriter to write the Meshdata but also saves the NavMesh as tiles. Both formats are compatible with other code like C++/C.
+`MeshDataWriter` saves the MeshData only, which is a more compressed file format than `MeshSetWriter` produces. `MeshSetWriter` files use `MeshDataWriter` to write the Meshdata but also saves the NavMesh as tiles. Both formats are compatible with other code like C++/C.
 
 [NOTE]
 ====
-Whether you build a solo NavMesh or tiled NavMesh is irrelevant to MeshSetWriter because a solo built NavMesh is really just one big tile in reality.
+Whether you build a solo NavMesh or tiled NavMesh is irrelevant to `MeshSetWriter` because a solo built NavMesh is really just one big tile in reality.
 ====
 
-With MeshDataWriter, you rebuild the NavMesh from the MeshData point of creation.
+With `MeshDataWriter`, you rebuild the NavMesh from the MeshData point of creation.
 
 [source, java]
 ----
@@ -675,7 +675,7 @@ With MeshDataWriter, you rebuild the NavMesh from the MeshData point of creation
     NavMesh navMeshFromData = new NavMesh(read, 3, 0);
 ----
 
-With MeshSetReader, you have your complete NavMesh upon read.
+With `MeshSetReader`, you have your complete NavMesh upon read.
 [source, java]
 ----
     //Or read in saved NavMesh.
@@ -808,14 +808,14 @@ try {
 
 With a tiled NavMesh build, you are breaking up the NavMesh into individual tiles. The first two steps of the tile build are therefore similar to the Solo NavMesh build.
 
-You gather all the geometry needed and merge it into one, then set the configuration for the NavMesh based off that geometry. You do not use a RecastBuilderConfig because this will be created for you during the buildTile process.
+You gather all the geometry needed and merge it into one, then set the configuration for the NavMesh based off that geometry. You do not use a `RecastBuilderConfig` because this will be created for you during the buildTile process.
 
 Afterwards, you create an empty NavMesh, split the geometry into individual Polymeshes, set each PolyMeshes parameters individually, build the tile and add it to your empty NavMesh.
 
 === RecastConfig
 
 
-Our RecastConfig build has only one minor change over the Solo NavMesh build. We set the tile size for the NavMesh.
+Our `RecastConfig` build has only one minor change over the Solo NavMesh build. We set the tile size for the NavMesh.
 
 [source, java]
 ----
@@ -834,11 +834,11 @@ RecastBuilder rb = new RecastBuilder();
 RecastBuilderResult[][] rcResult = rb.buildTiles(geomProvider, cfg, 1);
 ----
 
-The RecastBuilder is where you break up the geometry into tiles. Pass your gathered geometry and configuration to the buildTiles() method to build the tiles. The returned RecastBuilderResult holds each individual PolyMesh and PolyMeshDetail that were cut from the geometry based on the configuration.
+The `RecastBuilder` is where you break up the geometry into tiles. Pass your gathered geometry and configuration to the buildTiles() method to build the tiles. The returned `RecastBuilderResult` holds each individual PolyMesh and PolyMeshDetail that were cut from the geometry based on the configuration.
 
 A feature of the buildTiles() method is the ability to break up the workload among threads. For most use, one thread is fine, as we use here with the last parameter for the method.
 
-The RecastBuilder accepts an optional RecastBuilderProgressListener that will report the tile number and total tiles for each build. You can set timers on this and determine, with pretty good accuracy, total build times for larger builds.
+The `RecastBuilder` accepts an optional `RecastBuilderProgressListener` that will report the tile number and total tiles for each build. You can set timers on this and determine, with pretty good accuracy, total build times for larger builds.
 
 .Example RecastBuilderProgressListener
 [source, java]
@@ -893,7 +893,7 @@ private class ProgressListen implements RecastBuilderProgressListener {
 }
 ----
 
-To use this, just create the object and pass it to the RecastBuilder constructor.
+To use this, just create the object and pass it to the `RecastBuilder` constructor.
 
 [source, java]
 ----
@@ -901,7 +901,7 @@ To use this, just create the object and pass it to the RecastBuilder constructor
 RecastBuilder rb = new RecastBuilder(new ProgressListen());
 ----
 
-Once you have your RecastBuilderResult, you can begin the process of setting the parameters and adding the tiles to the NavMesh. Before you move onto that, you set your grid width and height based on the returned results.
+Once you have your `RecastBuilderResult`, you can begin the process of setting the parameters and adding the tiles to the NavMesh. Before you move onto that, you set your grid width and height based on the returned results.
 
 [source, java]
 ----
@@ -925,7 +925,7 @@ navMeshParams.maxPolys = 32768;
 NavMesh navMesh = new NavMesh(navMeshParams, 3);
 ----
 
-As was stated before, our Geometry has been chopped up into individual PolyMeshes and each is now referenced in our RecastBuilderResult. We now need to create an empty NavMesh and set its parameters before we can add the tiles to it using these PolyMeshes. Use your configuration and geometry objects to gather the data.
+As was stated before, our Geometry has been chopped up into individual PolyMeshes and each is now referenced in our `RecastBuilderResult`. We now need to create an empty NavMesh and set its parameters before we can add the tiles to it using these PolyMeshes. Use your configuration and geometry objects to gather the data.
 
 A note on navMeshParams.maxTiles. You must allot the number of tiles you expect to build for the Navmesh. You can do this by setting any arbitrary number but if you do not allot enough tiles, an exception will be thrown. The easiest way to assure there will be no exception is to multiply the width times height of the grid. This does not guarantee an exact match of tiles built since some PolyMeshes may be unwalkable.
 
@@ -990,8 +990,7 @@ for (int y = 0; y < th; y++) {
 }
 ----
 
-The RecastBuilderResult contains the PolyMeshes you need to build each tile. The build process is one of cycling through the PolyGons, skipping any that are not walkable, then setting parameters for each and adding each to the NavMesh. The
-RecastBuilderResult can be looked at in essence as a grid where y = column, x = row.
+The `RecastBuilderResult` contains the PolyMeshes you need to build each tile. The build process is one of cycling through the polygons, skipping any that are not walkable, then setting parameters for each and adding each to the NavMesh. The `RecastBuilderResult` can be looked at in essence as a grid where y = column, x = row.
 
 Notice that you have to check the PolyMesh (NavMesh) for the existance of polys.
 
@@ -1018,7 +1017,7 @@ Lastly, as is done with Solo NavMesh, you create the MeshData object and pass it
 
 == Debugging
 
-When building the NavMesh, you want to end up with very few long triangles and a nicely squared NavMesh. If you run into problems with exceptions being thrown, you will need to tweak the parameters. Each mesh is different so it's best to start with defaults and tweak one or two parameters at a time until you get as good a NavMesh as possible for your situation.
+When building the NavMesh, you want to end up with very few long triangles and a clean, squared NavMesh. If you run into problems with exceptions being thrown, you will need to tweak the parameters. Each mesh is different so it's best to start with defaults and tweak one or two parameters at a time until you get as good a NavMesh as possible for your situation.
 
 You can use a debug mesh to display your NavMesh when using jMonkeyEngine. This is done using standard jMonkeyEngine materials and geometry. Jme3-recast4j has the link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Recast/RecastUtils.java[RecastUtils.java] utility class that will convert the MeshData into a jMonkeyEngine compatible mesh. Feel free to create your own versions.
 
