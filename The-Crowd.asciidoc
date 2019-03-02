@@ -11,8 +11,8 @@ The jme3-Recast4j-demo has a link:https://github.com/MeFisto94/jme3-recast4j-dem
 
 == Basic Usage
 
-. Create the CrowdManager.
-. Instantiate the CrowdManagerAppstate with the CrowdManager and add it to the AppStateManager.
+. Create the `CrowdManager`.
+. Instantiate the `CrowdManagerAppstate` with the `CrowdManager` and add it to the `AppStateManager`.
 . Load a NavMesh
 . Create a Query object for path finding.
 . Create a Crowd.
@@ -23,7 +23,7 @@ The jme3-Recast4j-demo has a link:https://github.com/MeFisto94/jme3-recast4j-dem
 
 == CrowdManagerAppstate and CrowdManager
 
-CrowdManagerAppstate is the starting point for Crowd management. This wrapper extends BaseAppState to give you full interactivity with the jMonkeyEngine. To use it, you configure and pass it a CrowdManager object. The CrowdManager object handles updates for the crowd and can be one of two threading types, `CrowdUpdateType.SEQUENTIAL` or `CrowdUpdateType.PARALLEL`.
+`CrowdManagerAppstate` is the starting point for Crowd management. This wrapper extends BaseAppState to give you full interactivity with the jMonkeyEngine. To use it, you configure and pass it a `CrowdManager` object. The `CrowdManager` object handles updates for the crowd and can be one of two threading types, `CrowdUpdateType.SEQUENTIAL` or `CrowdUpdateType.PARALLEL`.
 
 * SEQUENTIAL - Update one Crowd after another.
 * PARALLEL - Update all Crowds in Parallel using the Java 8 Stream API. This is not always the best solution and in most cases might perform worse than SEQUENTIAL.
@@ -120,7 +120,7 @@ crowd = new Crowd(MovementApplicationType.DIRECT, 100, .3f, navMeshFromSaved);
 
 Each Crowd must know how to apply the movement to an agent, how many agents it must manage, their radius, the navigation mesh to use for path finding and the path finding filter to apply to the agents.
 
-Each Crowd can contain both Active and Inactive agents. You can remove agents or add agents at will. Removing an agent will free its slot up for reuse. After you create the crowd, you will typically add all your agents, which will set them as Active but not path finding, and just set new targets for them as desired. You can poll the agents to know when they have reached their targets and react to the event. You can reset, i.e. cancel, the target at any time.
+Each Crowd can contain both active and inactive agents. You can remove agents or add agents at will. Removing an agent will free its slot up for reuse. After you create the crowd, you will typically add all your agents, which will set them as active but not path finding, and just set new targets for them as desired. You can poll the agents to know when they have reached their targets and react to the event. You can reset, i.e. cancel, the target at any time.
 
 .Crowd Constructors
 [source, java]
@@ -170,7 +170,7 @@ See:
 getState(CrowdManagerAppstate.class).getCrowdManager().addCrowd(crowd);
 ----
 
-Add the Crowd to the CrowdManager after intitialization. Your crowd is now fully configured and awaiting agents to be added. Remember, there is no limit on the number of Crowds you can create.
+Add the Crowd to the `CrowdManager` after intitialization. Your crowd is now fully configured and awaiting agents to be added. Remember, there is no limit on the number of Crowds you can create.
 
 
 == ObstacleAvoidanceParams
@@ -186,9 +186,9 @@ oap.adaptiveDepth = 1;
 crowd.setObstacleAvoidanceParams(0, oap);
 ----
 
-This is the shared avoidance configuration for an Agent inside the crowd. After initialization, you can create your own customized ObstacleAvoidanceParams based on your needs. You can change these at anytime and the Agents who have this as their type will be affected immediately.
+This is the shared avoidance configuration for an Agent inside the crowd. After initialization, you can create your own customized `ObstacleAvoidanceParams` based on your needs. You can change these at anytime and the Agents who have this as their type will be affected immediately.
 
-When first instantiating the crowd, you are allotted eight ObstacleAvoidanceParams objects in total. All eight slots are filled with the defaults listed below.
+When first instantiating the crowd, you are allotted eight `ObstacleAvoidanceParams` objects in total. All eight slots are filled with the defaults listed below.
 
 [cols="20,80", options="header"]
 |===
@@ -230,7 +230,7 @@ When first instantiating the crowd, you are allotted eight ObstacleAvoidancePara
 
 == Adding Agents to the Crowd
 
-This is a simplistic example for adding an agent, you may want to have a more robust method, depending on your Crowd Type.
+This is a simplistic example for adding an agent, you may want to have a more robust method, depending on your Crowd type.
 
 .Basic flow
 . Set update flags.
@@ -387,7 +387,7 @@ public class UserDataObj {
 }
 ----
 
-Add it to the CrowdAgentParams userData slot.
+Add it to the `CrowdAgentParams` userData slot.
 
 [source, java]
 ----
@@ -414,7 +414,7 @@ if (userData.getName().equals("Boss Mob")) {
 CrowdAgent createAgent = crowd.createAgent(agent.getWorldTranslation(), ap);
 ----
 
-You add agents to the crowd by creating the agent. This is a jme3-recast4j method that will convert the Vector3f position to a float that Recast4j requires. The Crowd needs to know the starting position (agents current translation) for path finding and the `CrowdAgentParams`.  When you create your agents, the Crowd will calculate the nearest start reference and position on the Polygon from the supplied position. If successful, the CrowdAgent will have an index number  >= 0. If it fails, it will be -1. This is the index of that agent inside the crowd. You can use this index to get your link:https://github.com/ppiastucki/recast4j/blob/9b22492e7cd8fe8237a7529b2c990f0a08151bdd/detourcrowd/src/main/java/org/recast4j/detour/crowd/CrowdAgent.java[CrowdAgent] but most Crowd methods use the CrowdAgent.
+You add agents to the crowd by creating the agent. This is a jme3-recast4j specific method that will convert the Vector3f position to a float that Recast4j requires. The Crowd needs to know the starting position (agents current translation) for path finding and the `CrowdAgentParams`.  When you create your agents, the Crowd will calculate the nearest start reference and position on the Polygon from the supplied position. If successful, the CrowdAgent will have an index number  >= 0. If it fails, it will be -1. This is the index of that agent inside the crowd. You can use this index to get your link:https://github.com/ppiastucki/recast4j/blob/9b22492e7cd8fe8237a7529b2c990f0a08151bdd/detourcrowd/src/main/java/org/recast4j/detour/crowd/CrowdAgent.java[CrowdAgent] but most Crowd methods use the CrowdAgent.
 
 
 == Optional
