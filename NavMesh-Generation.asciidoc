@@ -1024,8 +1024,6 @@ Lastly, as is done with Solo NavMesh, you create the MeshData object and pass it
 
 When building the NavMesh, you want to end up with very few long triangles and a nicely squared NavMesh. If you run into problems with exceptions being thrown, you will need to tweak the parameters. Each mesh is different so it's best to start with defaults and tweak one or two parameters at a time until you get as good a NavMesh as possible for your situation.
 
-Blender includes a NavMesh generation process when using the `Blender Game` engine. You can find it under `menu:Properties[Scene > Navigation Mesh]`. This can be a fast way to narrow down the parameters needed so you can then fine tune your NavMesh using the procedural methods used here.
-
 You can use a debug mesh to display your NavMesh when using jMonkeyEngine. This is done using standard jMonkeyEngine materials and geometry. Jme3-recast4j has the link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Recast/RecastUtils.java[RecastUtils.java] utility class that will convert the MeshData into a jMonkeyEngine compatible mesh. Feel free to create your own versions.
 
 .Example Debug Mesh
@@ -1055,3 +1053,5 @@ private void showDebugMeshes(MeshData meshData, boolean wireframe) {
     ((SimpleApplication) getApplication()).getRootNode().attachChild(gDetailed);
 }
 ----
+
+TIP: Blender includes a NavMesh generation process when using the `Blender Game` engine. You can find it under `menu:Properties[Scene > Navigation Mesh]`. This can be a fast way to narrow down the parameters needed so you can then fine tune your NavMesh using the procedural methods used here.
