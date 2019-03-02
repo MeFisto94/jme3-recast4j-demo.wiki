@@ -434,7 +434,7 @@ public class SampleAreaModifications {
 }
 ----
 
-Area modifications are broken down into `Area Types` and `Ability Flags`. The `Area Type` specifies the cost to travel across the polygon and `Ability Flag` specifies if the agent can travel through the area at all. There are 64 `Area Types` and 16 `Ability Flags`. Types consist of an int value and int mask while flags are binary power of two.
+Area modifications are broken down into ```Area Types``` and `Ability Flags`. The `Area Type` specifies the cost to travel across the polygon and `Ability Flag` specifies if the agent can travel through the area at all. There are 64 `Area Types` and 16 `Ability Flags`. Types consist of an int value and int mask while flags are binary power of two.
 
 Jme3-recast4j includes a basic implementation of these flags to demonstrate how to use them. The actual abilities and types are specified by you and the game you design.
 
