@@ -816,7 +816,7 @@ You gather all the geometry needed and merge it into one, then set the configura
 
 Afterwards, you create an empty NavMesh, split the geometry into individual Polymeshes, set each PolyMeshes parameters individually, build the tile and add it to your empty NavMesh.
 
-== RecastConfig
+=== RecastConfig
 
 
 Our RecastConfig build has only one minor change over the Solo NavMesh build. We set the tile size for the NavMesh.
@@ -829,7 +829,7 @@ Our RecastConfig build has only one minor change over the Solo NavMesh build. We
 The thing to note is tile size is in Voxels. You should select a tile size which nicely balances the tile calculation time and the granularity needed for example to load or unload tiles. The complexity of the geometry and number of triangles can greatly increase build times. An 2048 x 2048 containing 3500 plus tiles at half a second per tile takes about thirty minutes to build for example. If you want to use the tiles just to cover large terrain, it's suggested to use something between 128-512 for tile size. Test out a couple of different sizes and see which works the best (fastest to build, cleanest navmesh, etc). If you're planning to rebuild tiles during runtime, then a good range is 16-64.
 
 
-== RecastBuilder
+=== RecastBuilder
 
 [source, java]
 ----
@@ -915,7 +915,7 @@ int th = rcResult[0].length;
 ----
 
 
-== NavMesh
+=== NavMesh
 
 [source, java]
 ----
@@ -934,7 +934,7 @@ As was stated before, our Geometry has been chopped up into individual PolyMeshe
 A note on navMeshParams.maxTiles. You must allot the number of tiles you expect to build for the Navmesh. You can do this by setting any arbitrary number but if you do not allot enough tiles, an exception will be thrown. The easiest way to assure there will be no exception is to multiply the width times height of the grid. This does not guarantee an exact match of tiles built since some PolyMeshes may be unwalkable.
 
 
-== Adding Tiles
+=== Adding Tiles
 
 [source, java]
 ----
