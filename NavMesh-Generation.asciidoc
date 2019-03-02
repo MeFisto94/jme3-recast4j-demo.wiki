@@ -36,9 +36,6 @@ If you have really big world, be aware of floating-point accuracy. Detour works 
 
 == Solo NavMesh
 
-For the Solo tutorial, the examples use a simple box.
-
-.Solo NavMesh
 [source, java]
 ----
 Box boxMesh = new Box(20f,.1f,20f);
