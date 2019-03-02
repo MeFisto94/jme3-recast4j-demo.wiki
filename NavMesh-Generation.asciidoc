@@ -478,7 +478,7 @@ NOTE: Recast4j uses arrays for everything so it becomes tedious and repetitive c
 public RecastBuilderConfigBuilder(Mesh m)
 ----
 
-This constructor doesn't support scaling, so ensure your Geometry has a scale of
+This constructor doesn't support scaling, so ensure your geometry has a scale of
 one OR call the appropriate constructor.
 
 
