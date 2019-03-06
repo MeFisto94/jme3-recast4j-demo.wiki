@@ -160,7 +160,7 @@ See:
 
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#navmeshdatacreateparams[NavMeshDataCreateParams]
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#area-modifications[Area Modifications]
-* link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#filters[Path Filters] 
+* link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#path-filters[Path Filters] 
 
 
 == Add to Crowdmanager
