@@ -482,7 +482,7 @@ float[] ext = crowd.getQueryExtents();
 
 Filtering is explained in these topics so there is no need to re-invent the wheel.
 
-* <<The-Crowd#filters,Filters>>
+* <<The-Crowd#crowd-filters,Filters>>
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#area-modifications[Area Modifications]
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#navmeshdatacreateparams[NavMeshDataCreateParams]
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding[Path Finding]
