@@ -442,7 +442,7 @@ TODO: WIP to explain detailed use for Area Modifications during build process wi
 
 See the <<NavMesh-Generation#navmeshdatacreateparams,NavMeshDataCreateParams>> topic for information on setting Ability Flags.
 
-Filtering for path finding is covered in more detail under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding[Path-Finding].
+Filtering for path finding is covered in more detail under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#path-filters[Path Filters].
 
 Crowd filtering is found under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd#crowd-filters[Crowd Filters]
 
