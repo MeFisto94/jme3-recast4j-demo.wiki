@@ -145,7 +145,9 @@ Result<FindNearestPolyResult> findPolyStart = query.findNearestPoly(start, exten
 Result<FindNearestPolyResult> findPolyEnd = query.findNearestPoly(end, extents, filter);
 ----
 
-For path finding, you will need to know the first and last polygons and a point inside those polygons that will constitute the start and end position. the `findNearestPoly()` method will find the closest polygon to a point, using the given extent and the supplied filter. If the point supplied by you is inside the found polygon, that point will be returned, otherwise, `findNearestPoly()` will constrain the point to the polygon found, assuming one is found. If the search does not intersect any polygons, the search `getNearestRef()` will be zero. You should always check for this prior to calling `getNearestPos()`.
+For path finding, you will need to know the first and last polygons and a point inside those polygons that will constitute the start and end position for your path. The `findNearestPoly()` method returns references and points where references are polygons, and points are Vectors inside the polygon. The `findNearestPoly()` method will find the closest polygon to a point, using the given extent and the supplied filter.
+
+If the point supplied by you is inside the found polygon, that point will be returned, otherwise, `findNearestPoly()` will constrain the point to the polygon found, assuming one is found. If the search does not intersect any polygons, the search `getNearestRef()` will be zero. You should always check for this prior to calling `getNearestPos()`.
 
 An example of something that could return zero would be supplying a point that is not part of the NavMesh like walls or objects that are to far outside the extents of the search, or if all polygons are filtered out.
 
