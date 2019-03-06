@@ -8,9 +8,11 @@ ifdef::env-github,env-browser[:outfilesuffix: .adoc]
 
 == About
 
-The purpose of this link:http://jmonkeyengine.org/[jMonkeyEngine] project is to demonstrate the use of Recast4j Crowd by implementing the  link:https://github.com/MeFisto94/jme3-recast4j[jme3-recast4j] wrapper of link:https://github.com/ppiastucki/recast4j[recast4j], written by
-Piotr Piastucki.
+The purpose of this project is to demonstrate Detour Crowd, using link:http://jmonkeyengine.org/[jMonkeyEngine], by implementing the link:https://github.com/MeFisto94/jme3-recast4j[jme3-recast4j] wrapper of the link:https://github.com/ppiastucki/recast4j[recast4j].
 
-It includes a GUI that allows for the full customization of Crowd and Agents for testing. Using Recast4j Crowd requires knowledge of NavMesh building and path finding and as such some of the basics will also be covered. Follow the sidebar links in the order presented to learn the basic build procedures for each.
+* jme3-recast4j - written by MeFisto94, is a wrapper around Recast4j designed to provide easy interoperability with "`jMonkeyEngine`".
+* Recast4j - written by Piotr Piastucki, is a java port of link:https://github.com/recastnavigation/recastnavigation[Recast Navigation].
+
+The jme3-Recast4j-demo includes a link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Crowd-Builder[Crowd Builder GUI] that allows for the full customization of Detour Crowd and Agents for testing. Using Detour Crowd requires knowledge of NavMesh building and path finding and as such some of the basic implementations of those will also be covered. Follow the sidebar links in the order presented to learn the basic build procedures for each.
 
 These projects, as well as the MeFisto94 fork of link:https://github.com/MeFisto94/jme3-artificial-intelligence[jme3-artificial-intelligence] are all based, in one form or another, on the link:https://github.com/recastnavigation/recastnavigation[Recast & Detour] Navigation-mesh tool set.
