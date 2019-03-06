@@ -96,6 +96,7 @@ Consider the following, you could for example have a filter for "`humans`":
 ----
 int includeFlags = SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR;
 filter.setIncludeFlags(includeFlags);
+
 int excludeFlags = SAMPLE_POLYFLAGS_DISABLED;
 filter.setExcludeFlags(excludeFlags);
 ----
@@ -121,8 +122,10 @@ Remember that a door area can be potentially composed of many polygons. One way 
 ----
 int includeFlags = SAMPLE_POLYFLAGS_DOOR;
 filter.setIncludeFlags(includeFlags);
+
 int excludeFlags = 0; // will return both enabled and disabled polys
 filter.setExcludeFlags(excludeFlags);
+
 Result<FindPolysAroundResult> result = query.findPolysAroundCircle(startRef, startPos, 7.5f, filter);
 FindPolysAroundResult polys = result.result;
 ----
@@ -197,6 +200,7 @@ Another method when using the DT_STRAIGHTPATH_ALL_CROSSINGS option is getting th
 ----
 //Provide list for waypoints.
 List<Vector3f> wayPoints = new ArrayList<>(pathStr.result.size());
+
 //Add waypoints to the list
 for (StraightPathItem p: pathStr.result) {
     Vector3f vector = DetourUtils.createVector3f(p.getPos());
