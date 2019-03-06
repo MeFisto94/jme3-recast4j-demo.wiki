@@ -72,7 +72,7 @@ for (StraightPathItem p: pathStr.result) {
 * Create a list of waypoints from findStraightPath results.
 
 
-== Filters
+== Path Filters
 
 [source, java]
 ----

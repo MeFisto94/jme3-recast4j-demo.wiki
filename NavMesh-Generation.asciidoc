@@ -444,7 +444,7 @@ See the <<NavMesh-Generation#navmeshdatacreateparams,NavMeshDataCreateParams>> t
 
 Filtering for path finding is covered in more detail under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding[Path-Finding].
 
-link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd#filters[Filters]
+link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd#crowd-filters[Crowd Filters]
 
 
 === RecastBuilderConfigBuilder
