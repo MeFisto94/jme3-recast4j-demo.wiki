@@ -84,7 +84,7 @@ Must read:
 
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#area-modifications[Area Modifications]
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#navmeshdatacreateparams[NavMeshDataCreateParams]
-* link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd#filters[Filters]
+* link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd#crowd-filters[Crowd Filters]
 
 The polygon flag filter works so that you can specify certain flags (abilities), which must be on (included), and certain flags which must not be on (excluded) for a polygon to be valid for the path. A navigation mesh polygon must have at least one flag set to ever be considered by a query. So a polygon with no flags will never be considered.
 
