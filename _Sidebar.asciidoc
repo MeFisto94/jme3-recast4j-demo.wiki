@@ -25,6 +25,11 @@
 ** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#debugging[Debugging]
 //Path finding page
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding[Path Finding]
+** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#straight-path[Straight Path]
+*** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#path-filters[Path Filters]
+*** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#findnearestpoly[findNearestPoly]
+*** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#findpath[findPath]
+*** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#findstraightpath[findStraightPath] 
 //Crowd page.
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd[The Crowd]
 ** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd#basic-usage[Basic Usage]
