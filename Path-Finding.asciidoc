@@ -189,12 +189,14 @@ Result<List<StraightPathItem>> pathStr = query.findStraightPath(startPos, endPos
 options);
 ----
 
-Once you have your polygons used in the path, you need to find the corners inside the path corridor. This is the purpose of the `findStraightPath()` method. These corners are your waypoints. No path may exceed 256 polygons in length. The `options` will give you the same path in XZ with the in-between polys too for either area crossings or for every border crossing, depending on the constant.
+Once you have your polygons used in the path, you need to find the corners inside the path corridor. This is the purpose of the `findStraightPath()` method. These corners are your waypoints.
+
+No path may exceed 256 polygons in length. The `options` parameter will give you the same path in XZ, but will add and additionl point to the path for each of the in-between polys for either area crossings or for every border crossing, depending on the constant.
 
 * NavMeshQuery.DT_STRAIGHTPATH_AREA_CROSSINGS
 * NavMeshQuery.DT_STRAIGHTPATH_ALL_CROSSINGS
 
-Note that the `findStraightPath()` method will generate a path that does not take into account height. With this method of path finding, you will need something that keeps the character restrained to the ground, such as ray casting or a physics control like BetterCharacterControl.
+The `findStraightPath()` method will generate a path that does not take into account height. With this method of path finding, you will need something that keeps the character restrained to the ground, such as ray casting or a physics control like BetterCharacterControl.
 
 Another method when using the DT_STRAIGHTPATH_ALL_CROSSINGS option is getting the height of the polygons at the borders, which gives you the poly refs too. You can then subdivide the line between two sequential points and check their height on the detail mesh, knowing which poly the points are on.
 
