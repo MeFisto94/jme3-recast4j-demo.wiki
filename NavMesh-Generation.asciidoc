@@ -299,6 +299,7 @@ a|withCellHeight(0.2f) +
 a|Rasterized cell height. Height is associated with the y-axis of the source geometry. A smaller value allows for the final mesh to more closely match the source geometry at a potentially higher processing cost. Unlike cellSize, using a lower value for cellHeight does not significantly increase memory use.
 
 *  This is a core configuration value that impacts almost all other parameters.
+*  The PolyMeshDetail mesh will be offset in the "`Y`" direction by this amount.
 *  agentHeight, agentMaxClimb, and detailSampleMaxError will need to be greater than this value in order to function correctly.
 *  agentMaxClimb is especially susceptible to impact from the value of cellHeight.
 
@@ -316,7 +317,7 @@ a|withAgentRadius(0.6f) +
 `[Limit: >=0] [Units:vx]`
 a|Sets the radius of the typical agent. Represents the closest any part of a mesh can get to an obstruction in the source geometry. Usually this value is set to the maximum bounding radius of agents utilizing the meshes for navigation decisions. Extreme outliers should have their own NavMesh.
 
-*  If this value is greater than zero, the navmesh will be shrunken by the agent radius. The shrinking is done in voxel representation, so some precision is lost there. This step allows simpler checks at run time. If you want to have tight fit navmesh, use zero radius.
+*  If this value is greater than zero, the NavMesh (PolyMesh) will be shrunken by the agent radius, this includes height. The shrinking is done in voxel representation, so some precision is lost there. This step allows simpler checks at run time. If you want to have tight fit NavMesh, use zero radius.
 **  This means it affects and is used for culling in heightFields as well.
 *  This value must be greater than cellSize to have an effect.
 
