@@ -72,7 +72,7 @@ for (StraightPathItem p: pathStr.result) {
 * Create a list of waypoints from findStraightPath results.
 
 
-== Path Filters
+=== Path Filters
 
 [source, java]
 ----
@@ -132,7 +132,7 @@ This will only expand to polygons which have the door "`ability`". Then on your 
 Area type is meant to specify how expensive the polygon is to travel, but you can misuse it in certain cases to do secondary manual filtering yourself.
 
 
-== findNearestPoly
+=== findNearestPoly
 
 [source, java]
 ----
@@ -160,7 +160,7 @@ float[] endPos = findPolyEnd.result.getNearestPos();
 Once you have valid start and end polygons, you can grab the references and points to be used for the path finding method.
 
 
-== findPath
+=== findPath
 
 [source, java]
 ----
@@ -171,7 +171,7 @@ Result<List<Long>> path = query.findPath(startRef, endRef, startPos, endPos, fil
 The `findPath()` method will return a list of polygons from start to end. If the end polygon cannot be reached, the last polygon in the path will be the nearest one found to the end polygon.
 
 
-== findStraightPath
+=== findStraightPath
 
 [source, java]
 ----
