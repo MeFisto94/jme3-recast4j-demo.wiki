@@ -162,7 +162,7 @@ public DefaultQueryFilter() {
 }
 ----
 
-The filter will have both include/exclude flags (Ability Flags) set as well as area costs if you use the empty `DefaultQueryFilter` constructor. The include flags are set to `All`, the exclude flags to `None` and all `Area Costs` are 1.0f. There are potentially 64 different custom `Area Types` and 16 `Ability Flags` you can create.
+The filter will have both include/exclude flags (Ability Flags) set as well as area costs if you use the empty `DefaultQueryFilter` constructor. The include flags are set to `All`, the exclude flags to `None` and all area costs are 1.0f. There are potentially 64 different custom `Area Types` and 16 `Ability Flags` you can create.
 
 .Custom Filter Setting
 [source, java]
@@ -173,14 +173,14 @@ The filter will have both include/exclude flags (Ability Flags) set as well as a
  crowd = new Crowd(applicationType, maxAgents, maxAgentRadius, navMesh, filters);
 ----
 
-When you supply your own filters to crowd constructor #2, as we did above, you can dictate the `Area Cost` associated with each `Area Type` and the custom `Ability Flags`. You create the `Area Type` and `Ability Flag` like is done in the example link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#area-modifications[SampleAreaModifications.java] file that is included with jme3-recast4j.
+When you supply your own filters to crowd constructor #2, as we did above, you can dictate the area cost associated with each `Area Type` and the custom `Ability Flags`. You create the `Area Type` and `Ability Flag` like is done in the example link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#area-modifications[SampleAreaModifications.java] file that is included with jme3-recast4j.
 
 [source, java]
 ----
 public DefaultQueryFilter(int includeFlags, int excludeFlags, float[] areaCost)
 ----
 
-Agents will prefer the path that has the lowest `Area Cost` when path finding. You do not have to supply `Area Costs` for all 64 `Area Types` but any unset cost will be defaulted to one.
+Agents will prefer the path that has the lowest area cost when path finding. You do not have to supply area costs for all 64 `Area Types` but any unset cost will be defaulted to one.
 
 [source, java]
 ----
@@ -196,7 +196,7 @@ filter.setIncludeFlags(getIncludes());
 filter.setExcludeFlags(getExcludes());
 ----
 
-Once the Crowd has been instantiated, you can only update the filters include and exclude flags, not the `Area Costs`.
+Once the `Crowd` has been instantiated, you can only update the filters include and exclude flags, not the area costs.
 
 [source, java]
 ----
