@@ -132,7 +132,7 @@ FindPolysAroundResult polys = result.result;
 
 This will only expand to polygons which have the door "`ability`". Then on your door logic you can change their flags based on the door state.
 
-Area type is meant to specify how expensive the polygon is to travel, but you can misuse it in certain cases to do secondary manual filtering yourself.
+`Area Type` is meant to specify how expensive the polygon is to travel, but you can misuse it in certain cases to do secondary manual filtering yourself.
 
 
 === findNearestPoly
