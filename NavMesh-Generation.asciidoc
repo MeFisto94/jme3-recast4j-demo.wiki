@@ -75,7 +75,7 @@ RecastBuilder rb = new RecastBuilder();
 RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 //Set the parameters needed to build our MeshData using the RecastBuilder results.
 NavMeshDataCreateParamsBuilder paramBuilder = new NavMeshDataCreateParamsBuilder(rbr);
-//Update poly flags from areas.
+//Update poly flags from areas. Set any flags here.
 PolyMesh pmesh = paramBuilder.getPolyMesh();
 for (int i = 0; i < pmesh.npolys; ++i) {
     if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GROUND
@@ -448,6 +448,7 @@ Filtering for path finding is covered in more detail under link:https://github.c
 Crowd filtering is found under link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/The-Crowd#crowd-filters[Crowd Filters]
 
 
+
 === RecastBuilderConfigBuilder
 
 [source, java]
@@ -556,7 +557,7 @@ RecastBuilder rb = new RecastBuilder();
 RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 ----
 
-Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the `RecastBuilder` and pass our geometry (`InputGeomProvider` object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData. This is where you decide if you are building a Solo or Tiled NavMesh as well.
+Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the `RecastBuilder` and pass our geometry (`InputGeomProvider` object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData. This is where you decide if you are building a Solo or Tiled NavMesh as well. 
 
 
 === NavMeshDataCreateParams
@@ -565,7 +566,7 @@ Up to this point we have gathered the geometry for the NavMesh and used it to in
 ----
 //Set the parameters needed to build our MeshData using the RecastBuilder results.
 NavMeshDataCreateParamsBuilder paramBuilder = new NavMeshDataCreateParamsBuilder(rbr);
-//Update poly flags from areas.
+//Update poly flags from areas. Set any flags here.
 PolyMesh pmesh = paramBuilder.getPolyMesh();
 for (int i = 0; i < pmesh.npolys; ++i) {
     if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GROUND

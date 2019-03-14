@@ -132,6 +132,8 @@ public Crowd(MovementApplicationType applicationType, int maxAgents, float maxAg
 public Crowd(MovementApplicationType applicationType, int maxAgents, float maxAgentRadius, NavMesh nav, IntFunction<QueryFilter> queryFilterFactory)
 ----
 
+There are two constructors used to build crowds, and sixteen query filters are created during initialization of any crowd. The difference between the two is constructor #1 will create the query filters and set every filter to default settings while constructor #2 lets you create and set the filters and settings. See the <<#crowd-filters,Crowd Filters>> topic for details on filters while the Crowd constructor parameters are explained below.
+
 * MovementApplicationType - There are four movement application types which address the different needs for movement. The way Path Finding works for the crowd is you supply the crowd with a start location and target for the agent to travel to. The crowd will calculate a path to the target and every update either supply you with the new position and velocity to use for that frame, move your agent, or do nothing, depending on the type used.
 ** BETTER_CHARACTER_CONTROL - Physics agents are the only type allowed for this Crowd. Each agent will have a link:https://javadoc.jmonkeyengine.org/com/jme3/bullet/control/BetterCharacterControl.html[BetterCharacterControl]. The crowd will setWalkDirection and setViewDirection for the control every update.
 ** DIRECT - No controls are needed for movement. The crowd will setLocalTranslation and setLocalRotation for the agent every update.
@@ -145,22 +147,71 @@ public Crowd(MovementApplicationType applicationType, int maxAgents, float maxAg
 
 === Crowd Filters
 
+Every crowd has sixteen query filters and each Crowd Agent uses one of these filters for its path finding. The first Crowd constructor accepts no filter. This constructor will create and fill the first slot with a link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Detour/BetterDefaultQueryFilter.java[BetterDefaultQueryFilter.java]. The remaining slots will be filled with link:https://github.com/ppiastucki/recast4j/blob/9b22492e7cd8fe8237a7529b2c990f0a08151bdd/detour/src/main/java/org/recast4j/detour/DefaultQueryFilter.java[DefaultQueryFilter.java]. Each filter will be called using the empty query constructor.
+
+.Empty Query Constructor
+[source, java]
+----
+
+public DefaultQueryFilter() {
+    m_includeFlags = 0xffff;
+    m_excludeFlags = 0;
+    for (int i = 0; i < NavMesh.DT_MAX_AREAS; ++i) {
+        m_areaCost[i] = 1.0f;
+    }
+}
+----
+
+The filter will have both include/exclude flags (Ability Flags) set as well as area costs if you use the empty `DefaultQueryFilter` constructor. The include flags are set to `All`, the exclude flags to `None` and all Area Costs are 1.0f. There are potentially 64 different custom Area Types and 16 Ability Flags you can create.
+
+.Custom Filter Setting
+[source, java]
+----
+//Create crowd using filters from list.
+ IntFunction<QueryFilter> filters = (int i) -> myFilterList.get(i);
+ //Create the crowd.
+ crowd = new Crowd(applicationType, maxAgents, maxAgentRadius, navMesh, filters);
+----
+
+When you supply your own filters to crowd constructor #2, as we did above, you can dictate the Area Cost associated with each Area type and the custom Ability Flags. You create the Area Type and Ability flag like is done in the link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#area-modifications[SampleAreaModifications.java] file that is included with jme3-recast4j.
+
+[source, java]
+----
+public DefaultQueryFilter(int includeFlags, int excludeFlags, float[] areaCost)
+----
+
+Agents will prefer the path that has the lowest Area Cost when path finding. You do not have to supply area costs for all 64 Area Types but any unset cost will be defaulted to one.
+
+[source, java]
+----
+float[] areaCost = new float[] {1f, 10f, 1f, 1f, 2.0f, 1.5f};
+----
+
+So if you only have six Area Types, like is used in the link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#area-modifications[SampleAreaModifications.java] file, you can just set those and everything else will be set to one.
+
+.Filter Update
+[source, java]
+----
+filter.setIncludeFlags(getIncludes());
+filter.setExcludeFlags(getExcludes());
+----
+
+Once the Crowd has been instantiated, you can only update the filters include and exclude flags, not the Area Costs.
+
 [source, java]
 ----
 public BetterDefaultQueryFilter(int includeFlags, int excludeFlags, float[] areaCost)
 ----
 
-You will note that the first Crowd constructor accepts no filter. Sixteen query filters are created during initialization. This constructor will create and fill the first slot with a link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Detour/BetterDefaultQueryFilter.java[BetterDefaultQueryFilter.java]. The remaining slots will be filled with link:https://github.com/ppiastucki/recast4j/blob/9b22492e7cd8fe8237a7529b2c990f0a08151bdd/detour/src/main/java/org/recast4j/detour/DefaultQueryFilter.java[DefaultQueryFilter.java].
+A note about the BetterDefaultQueryFilter. As has been mentioned, a navigation mesh polygon must have at least one flag set to ever be considered by a query. So a polygon with no flags will never be considered. When a Polygon has no exclude flag and the filter is set to include all (which is the default case most of the time), the BetterDefaultQueryFilter will accept the polygon instead of rejecting it. Otherwise, this leads to useless code setting the flag to 0x1 when you build the NavMesh, just so that the filter accepts them, as is done with link:https://github.com/ppiastucki/recast4j/blob/9b22492e7cd8fe8237a7529b2c990f0a08151bdd/detour/src/test/java/org/recast4j/detour/RecastTestMeshBuilder.java#L66[RecastTestMeshBuilder.java].
 
-As was mentioned, a navigation mesh polygon must have at least one flag set to ever be considered by a query. So a polygon with no flags will never be considered. When a Polygon has no flag and the filter is set to include all (which is the default case most of the time), this filter will accept the polygon instead of rejecting it. Otherwise, this leads to useless code setting the flag to 0x1 when you build the NavMesh, just so that the filter accepts them.
+This only applies if you do not set any flags during the NavMesh generation process. In our examples, we set the link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#navmeshdatacreateparams[flags], so its not mandatory to use the BetterDefaultQuerryFilter.
 
-You use these filters to set navigation costs for movement. Agents will prefer the paths that have a lower cost scalar when pathfinding.
-
-See:
+See also:
 
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#navmeshdatacreateparams[NavMeshDataCreateParams]
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/NavMesh-Generation#area-modifications[Area Modifications]
-* link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#path-filters[Path Filters] 
+* link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#path-filters[Path Filters]
 
 
 == Add to Crowdmanager
@@ -311,51 +362,59 @@ a|
 
 Before you add the agents to the Crowd you set the parameters for the agent. These parameters dictate the behaviour of the agent within the Crowd and are required.
 
+See link:https://github.com/ppiastucki/recast4j/blob/565e2cb00575aed253cf97ad32e70ec0efeaf767/detourcrowd/src/main/java/org/recast4j/detour/crowd/CrowdAgentParams.java[CrowdAgentParams].
+
 [cols="30,70", options="header"]
 |===
 
 a|Parameter
 a|Description
 
-a|Agent Radius +
+a|float radius; +
 
 `[Limit: >= 0]`
 a|The radius of the agent. When presented with an opening  they are too large to enter, pathFinding will try to navigate around it.
 
-a|Agent Height +
+a|float height; +
 
 `[Limit: > 0]`
 a|The height of the agent. Obstacles with a height less than this (value - radius) will cause pathFinding to try and find a navigable path around the obstacle.
 
-a|Max Acceleration +
+a|float maxAcceleration; +
 
 `[Limit: >= 0]`
 a|When an agent lags behind in the path, this is the maximum burst of speed the agent will move at when trying to catch up to their expected position.
 
-a|Max Speed +
+a|float maxSpeed; +
 
 `[Limit: >= 0]`
 a|The maximum speed the agent will travel along the path when unobstructed.
 
-a|Collision Query Range +
+a|float collisionQueryRange; +
 
 `[Limits: > 0]`
 a|Defines how close a collision element must be before it's considered for steering behaviors.
 
-a|Path Optimization Range +
+a|float pathOptimizationRange; +
 
 `[Limit: > 0]`
 a|The path visibility optimization range.
 
-a|Separation Weight +
+a|float separationWeight; +
 
 `[Limit: >= 0]`
 a|How aggressive  the agent manager should be at avoiding collisions with this agent.
 
-a|Avoidance Type +
+a|int updateFlags;
+a|See <<#update-flags,Update Flags>>
+
+a|int obstacleAvoidanceType; +
 
 `[Limits: 0 <= value < 8]`
 a|This is the Obstacle Avoidance configuration to be applied to this agent. Currently, the max number of avoidance types that can be configured for the Crowd is eight. See <<The-Crowd#ObstacleAvoidanceParams,ObstacleAvoidanceParams>>
+
+a|int queryFilterType;
+a|Query filter the agent uses for path finding. See <<#crowd-filters,Crowd Filters>>
 
 |User Data
 |User defined data attached to the agent.
