@@ -88,9 +88,6 @@ for (int i = 0; i < pmesh.npolys; ++i) {
         paramBuilder.withPolyFlags(i, SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
         | SampleAreaModifications.SAMPLE_POLYFLAGS_DOOR);
     }
-    if (pmesh.areas[i] > 0) {
-        pmesh.areas[i]--;
-    }
 }
 //Build the parameter object.
 NavMeshDataCreateParams params = paramBuilder.build(bcfg);
@@ -557,7 +554,7 @@ RecastBuilder rb = new RecastBuilder();
 RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 ----
 
-Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the `RecastBuilder` and pass our geometry (`InputGeomProvider` object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData. This is where you decide if you are building a Solo or Tiled NavMesh as well. 
+Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the `RecastBuilder` and pass our geometry (`InputGeomProvider` object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData. This is where you decide if you are building a Solo or Tiled NavMesh as well.
 
 
 === NavMeshDataCreateParams
@@ -578,9 +575,6 @@ for (int i = 0; i < pmesh.npolys; ++i) {
     } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_DOOR) {
         paramBuilder.withPolyFlags(i, SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
         | SampleAreaModifications.SAMPLE_POLYFLAGS_DOOR);
-    }
-    if (pmesh.areas[i] > 0) {
-        pmesh.areas[i]--;
     }
 }
 ----
@@ -762,9 +756,6 @@ for (int y = 0; y < th; y++) {
             } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_DOOR) {
                 pmesh.flags[i] = SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
                         | SampleAreaModifications.SAMPLE_POLYFLAGS_DOOR;
-            }
-            if (pmesh.areas[i] > 0) {
-                pmesh.areas[i]--;
             }
         }
         //Create empty parameters object to set params.
@@ -957,9 +948,6 @@ for (int y = 0; y < th; y++) {
             } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_DOOR) {
                 pmesh.flags[i] = SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
                         | SampleAreaModifications.SAMPLE_POLYFLAGS_DOOR;
-            }
-            if (pmesh.areas[i] > 0) {
-                pmesh.areas[i]--;
             }
         }
         //Create empty parameters object to set params.

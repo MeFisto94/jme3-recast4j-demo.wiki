@@ -173,7 +173,7 @@ Once you have valid start and end polygons, you can grab the references and poin
 Result<List<Long>> path = query.findPath(startRef, endRef, startPos, endPos, filter);
 ----
 
-The `findPath()` method will return a list of polygons from start to end. If the end polygon cannot be reached, the last polygon in the path will be the nearest one found to the end polygon.
+The `findPath()` method will return a list of polygons from start to end. This is known as the "`path corridor`". If the end polygon cannot be reached, the last polygon in the path will be the nearest one found to the end polygon.
 
 
 === findStraightPath
@@ -189,7 +189,7 @@ Result<List<StraightPathItem>> pathStr = query.findStraightPath(startPos, endPos
 options);
 ----
 
-Once you have your polygons used in the path, you need to find the corners inside the path corridor. This is the purpose of the `findStraightPath()` method. These corners are your waypoints.
+Once you have your polygons used in the path, you need to find the corners inside the "`path corridor`". This is the purpose of the `findStraightPath()` method. These corners are your waypoints.
 
 No path may exceed 256 polygons in length. The `options` parameter will give you the same path in XZ, but will add and additional point to the path for each of the in-between polys for either area crossings or for every border crossing, depending on the constant.
 
