@@ -81,11 +81,11 @@ for (int i = 0; i < pmesh.npolys; ++i) {
     if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GROUND
       || pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GRASS
       || pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_ROAD) {
-        paramBuilder.withPolyFlag(i, SampleAreaModifications.SAMPLE_POLYFLAGS_WALK);
+        paramBuilder.withPolyFlag(pmesh.flags[i], SampleAreaModifications.SAMPLE_POLYFLAGS_WALK);
     } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_WATER) {
-        paramBuilder.withPolyFlag(i, SampleAreaModifications.SAMPLE_POLYFLAGS_SWIM);
+        paramBuilder.withPolyFlag(pmesh.flags[i], SampleAreaModifications.SAMPLE_POLYFLAGS_SWIM);
     } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_DOOR) {
-        paramBuilder.withPolyFlags(i, SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
+        paramBuilder.withPolyFlags(pmesh.flags[i], SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
         | SampleAreaModifications.SAMPLE_POLYFLAGS_DOOR);
     }
 }
@@ -569,11 +569,11 @@ for (int i = 0; i < pmesh.npolys; ++i) {
     if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GROUND
       || pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_GRASS
       || pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_ROAD) {
-        paramBuilder.withPolyFlag(i, SampleAreaModifications.SAMPLE_POLYFLAGS_WALK);
+        paramBuilder.withPolyFlag(pmesh.flags[i], SampleAreaModifications.SAMPLE_POLYFLAGS_WALK);
     } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_WATER) {
-        paramBuilder.withPolyFlag(i, SampleAreaModifications.SAMPLE_POLYFLAGS_SWIM);
+        paramBuilder.withPolyFlag(pmesh.flags[i], SampleAreaModifications.SAMPLE_POLYFLAGS_SWIM);
     } else if (pmesh.areas[i] == SampleAreaModifications.SAMPLE_POLYAREA_TYPE_DOOR) {
-        paramBuilder.withPolyFlags(i, SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
+        paramBuilder.withPolyFlags(pmesh.flags[i], SampleAreaModifications.SAMPLE_POLYFLAGS_WALK
         | SampleAreaModifications.SAMPLE_POLYFLAGS_DOOR);
     }
 }
@@ -585,17 +585,17 @@ The flag setting methods are as follows:
 
 [source, java]
 ----
-public NavMeshDataCreateParamsBuilder withPolyFlags(int id, int flags)
+    public NavMeshDataCreateParamsBuilder withPolyFlag(int id, int flag)
 ----
 
-With this method, you set a single flag, as in the example above with `SAMPLE_POLYFLAGS_WALK`. We are saying this polygon has the Ability to walk (ground, grass, road).
+With this method, you set a single flag or "`append`" a flag to existing flags. In the example above, we are saying this polygon has the Ability to walk (ground, grass, road).
 
 [source, java]
 ----
 public NavMeshDataCreateParamsBuilder withPolyFlags(int id, int flags)
 ----
 
-With this method, you set multiple flags on a polygon. In our example we used two flags, `SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR` for a door. With these flags we are saying we have the ability to walk (ground, grass, road) and this is a door.
+With this method, you set a single flag or multiple flags on a polygon. In our example we used two flags, `SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR` for a door. With these flags we are saying we have the ability to walk (ground, grass, road) and this is a door.
 
 [source, java]
 ----
