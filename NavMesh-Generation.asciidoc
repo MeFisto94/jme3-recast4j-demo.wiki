@@ -595,21 +595,21 @@ With this method, you set a single flag or "`append`" a flag to existing flags. 
 public NavMeshDataCreateParamsBuilder withPolyFlags(int id, int flags)
 ----
 
-With this method, you set a single flag or multiple flags on a polygon. In our example we used two flags, `SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR` for a door. With these flags we are saying we have the ability to walk (ground, grass, road) and this is a door.
+With this method, you set a single flag or multiple flags on a polygon. In our example we used two flags, `SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR` for a door. With these flags we are saying we have the ability to walk (ground, grass, road) and this is a door. Any subsequent flag setting on this poly with this same method would overwrite any existing flags.
 
 [source, java]
 ----
 public NavMeshDataCreateParamsBuilder withPolyFlagsAll(int flags)
 ----
 
-With this method, you don't use any loop to set them individually. We are setting the flags attribute for all polygons. Using the door example, this means every polygon in this polyMesh would have `SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR` set.
+With this method, you don't use any loop to set flags individually. We are setting the flags attribute for all polygons. Using the door example, this means every polygon in this polyMesh would have `SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR` set. Any subsequent flag setting on this poly with this same method would overwrite any existing flags.
 
 [source, java]
 ----
 public NavMeshDataCreateParamsBuilder withPolyFlagAll(int flag)
 ----
 
-Once again, this will set a single flag, for all polygons in this polyMesh.
+Once again, this will set a single flag or "`append`" a flag to any existing flags, for all polygons in this polyMesh.
 
 After you have set the flags, you will build your parameter object, passing your builder config object to it.
 
