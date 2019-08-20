@@ -2,7 +2,7 @@
 :revnumber:
 :revdate:
 :relfileprefix:
-:imagesdir:
+:imagesdir: images/
 :experimental:
 ifdef::env-github,env-browser[:outfilesuffix: .adoc]
 
@@ -11,7 +11,7 @@ The jme3-recast4j implementation for jMonkeyEngine is very robust and offers you
 The basic steps involved in generating a NavMesh are as follows.
 
 *  Decide if you want a solo or tiled NavMesh.
-*  Create an InputGeomProvider object and gather your geometry with GeometryProviderBuilder. Assets can be any of the following types.
+*  Create an JmeInputGeomProvider object and gather your geometry with GeometryProviderBuilder. Assets can be any of the following types.
 **  Node.
 **  Geometry
 **  Mesh - scaled or un-scaled.
@@ -47,7 +47,7 @@ boxGeo.setMaterial(boxMat);
 ((SimpleApplication) getApplication()).getRootNode().attachChild(boxGeo);
 
 //Step 1. Gather our geometry.
-InputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
+JmeInputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
 //Step 2. Create a Recast configuration object. Start by creating the builder.
 RecastConfigBuilder builder = new RecastConfigBuilder();
 //Instantiate the configuration parameters.
@@ -122,10 +122,10 @@ try {
 [source, java]
 ----
 //Step 1. Gather our geometry.
-InputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
+JmeInputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
 ----
 
-How you get your assets for the build process is entirely up to your personal preference. Typically, you will load your scaled, translated, rotated game assets as usual with the assetManager. You then use link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Recast/GeometryProviderBuilder.java[GeometryProviderBuilder] to gather geometries together and merge them into one mesh using one of the constructors for the class or supply the final mesh yourself. You use the returned `InputGeomProvider` to get your min and max bounds from the merged mesh to pass to `RecastBuilder`. The object also contains a list of the geometry.
+How you get your assets for the build process is entirely up to your personal preference. Typically, you will load your scaled, translated, rotated game assets as usual with the assetManager. You then use link:https://github.com/MeFisto94/jme3-recast4j/blob/master/src/main/java/com/jme3/recast4j/Recast/GeometryProviderBuilder.java[GeometryProviderBuilder] to gather geometries together and merge them into one mesh using one of the constructors for the class or supply the final mesh yourself. You use the returned `JmeInputGeomProvider` to get your min and max bounds from the merged mesh to pass to `RecastBuilder`. The object also contains a list of the geometry.
 
 NavMesh building is not going to be included in your release build. Once the NavMeshes are generated you will save them, as is described in the <<NavMesh-Generation#saving-and-loading,Saving and Loading>> topic, and remove any code related to the build process.
 
@@ -432,11 +432,59 @@ public class SampleAreaModifications {
 }
 ----
 
-Area modifications are broken down into `Area Types` and `Ability Flags`. The `Area Type` specifies the cost to travel across the polygon and `Ability Flag` specifies if the agent can travel through the area at all. There are 64 `Area Types` and 16 `Ability Flags`. Types consist of an int value and int mask while flags are binary power of two.
+Area modifications are broken down into `Area Types` and `Ability Flags`. The `Area Type` specifies the cost to travel across the polygon and `Ability Flag` specifies if the agent can travel through the area at all. There are 64 `Area Types` and 16 `Ability Flags`. Types consist of an int value and int mask while flags are binary power of two. If there are two overlapping `Area Types`, the one with the lowest cost will prevail when path finding.
 
 Jme3-recast4j includes a basic implementation of these flags to demonstrate how to use them. The actual abilities and types are specified by you and the game you design.
 
-TODO: WIP to explain detailed use for Area Modifications during build process with materials.
+If your NavMesh will only have one `Area Type`, you set that with the 'withWalkableAreaMod' in your `RecastConfig` file. If your `NavMesh` will consist of more than one `Area Type`, you need a way to mark these areas separately.
+
+This can be be done by using some tricks inside any 3d modeling program paired with a jme3-recast4j `Modification` object. You need a way to identify the triangles that are to be marked when loading the model and the easiest way to do that is with a material and a naming convention. You could also just manually set the `Modification` parameters if you know what they are.
+
+For this example, I will use a door.
+
+image::door.png[door.png, align="left"]
+
+First set your models materials as normal but you also create a new material that will represent the "`Area Type`". You then apply that material to the area you wish to mark. Jme will then split the geometry up based off materials when you create the .j3o file.
+
+Here, I applied a material using the same colors as the other floor material and applied it to these 4 triangles. For my naming convention I named it "`door_green`". I will use the underscore as a delimiter in my search of the scene and create a new jme3-recast4j `Modification` object based off the geometries triangle length and the `AreaModification` I wish to set for that area.
+
+[source, java]
+----
+//Step 1. Gather our geometry.
+JmeInputGeomProvider geom = new GeometryProviderBuilder2(worldMap).build();
+
+worldMap.depthFirstTraversal(new SceneGraphVisitorAdapter() {
+    @Override
+    public void visit(Geometry spat) {
+        int geomLength = spat.getMesh().getTriangleCount() *3;
+
+        String[] name = spat.getMaterial().getName().split("_");
+
+        switch (name[0]) {
+
+            case "water":
+                geom.addMod(new Modification(geomLength, AREAMOD_WATER));
+                break;
+            case "road":
+                geom.addMod(new Modification(geomLength, AREAMOD_ROAD));
+                break;
+            case "grass":
+                geom.addMod(new Modification(geomLength, AREAMOD_GRASS));
+                break;
+            case "door":
+                geom.addMod(new Modification(geomLength, AREAMOD_DOOR));
+                break;
+            default:
+                geom.addMod(new Modification(geomLength, AREAMOD_GROUND));
+        }
+    }
+});
+----
+
+I create the `Modification` object and add it the JmeInputGeomProvider. Anything not water, road, grass, or door in this case will be set to ground. Thats all there is to it. Now you can set the `Ability Flag` when you call the `NavMeshDataCreateParams` method. You set the "Area Cost" in the individual filter used for the character(s) path finding.
+
+NOTE: This will only work with a `JmeInputGeomProvider`. Any other provider will set the `Area Type` based off the supplied `RecastConfig` object.
+
 
 See the <<NavMesh-Generation#navmeshdatacreateparams,NavMeshDataCreateParams>> topic for information on setting Ability Flags.
 
@@ -462,11 +510,11 @@ The `RecastBuilderConfigBuilder` constructor will accept spatials, nodes, geomet
 public RecastBuilderConfigBuilder(Vector3f minBounds, Vector3f maxBounds)
 ----
 
-With this constructor, you have already gathered the information for the min and max bounds. You can get this information from the `InputGeomProvider` object as is done in the following example.
+With this constructor, you have already gathered the information for the min and max bounds. You can get this information from the `JmeInputGeomProvider` object as is done in the following example.
 
 [source, java]
 ----
-InputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
+JmeInputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
 Vector3f minBounds = DetourUtils.createVector3f(geomProvider.getMeshBoundsMin());
 Vector3f maxBounds = DetourUtils.createVector3f(geomProvider.getMeshBoundsMax());
 ----
@@ -554,7 +602,7 @@ RecastBuilder rb = new RecastBuilder();
 RecastBuilderResult rbr = rb.build(geomProvider, bcfg);
 ----
 
-Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the `RecastBuilder` and pass our geometry (`InputGeomProvider` object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData. This is where you decide if you are building a Solo or Tiled NavMesh as well.
+Up to this point we have gathered the geometry for the NavMesh and used it to initialize a config object. Now we start the process of building the Data for the NavMesh. We create the `RecastBuilder` and pass our geometry (`JmeInputGeomProvider` object) and configuration to it. We will use the results to build our parameters object that will be used to build the MeshData. This is where you decide if you are building a Solo or Tiled NavMesh as well.
 
 
 === NavMeshDataCreateParams
@@ -702,7 +750,7 @@ boxGeo.setMaterial(boxMat);
 ((SimpleApplication) getApplication()).getRootNode().attachChild(boxGeo);
 
 //Step 1. Gather our geometry.
-InputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
+JmeInputGeomProvider geomProvider = new GeometryProviderBuilder(boxGeo).build();
 //Step 2. Create a Recast configuration object.
 RecastConfigBuilder builder = new RecastConfigBuilder();
 //Instantiate the configuration parameters.
@@ -1042,3 +1090,891 @@ private void showDebugMeshes(MeshData meshData, boolean wireframe) {
 ----
 
 TIP: Blender includes a NavMesh generation process when using the `Blender Game` engine. You can find it under `menu:Properties[Scene > Navigation Mesh]`. This can be a fast way to narrow down the parameters needed so you can then fine tune your NavMesh using the procedural methods used here.
+
+== OffMesh Connections
+
+[source, java]
+----
+//Step 1. Gather our geometry.
+JmeInputGeomProvider geom = new GeometryProviderBuilder2(worldMap).build();
+
+//Set offmesh connections.
+offMeshCon.depthFirstTraversal(new SceneGraphVisitorAdapter() {
+    //Id will be used for OffMeshConnections.
+    int id = 0;
+
+    @Override
+    public void visit(Node spat) {
+        /**
+         * offMeshCon has no skeleton and is instance of node so the
+         * search will include its children. This will return with a
+         * child SkeletonControl because of this. Add check to skip
+         * offMeshCon.
+         */
+        if (!spat.getName().equals(offMeshCon.getName())) {
+
+            SkeletonControl skelCont = getState(UtilState.class).findControl(spat, SkeletonControl.class);
+
+            if (skelCont != null) {
+                /**
+                * Offmesh connections require two connections, a
+                * start/end vector3f and must connect to a surrounding
+                * tile. To complete a connection, start and end must be
+                * the same for each. You can supply the Vector3f manually
+                * or for example, use bones from an armature. When using
+                * bones, they should be paired and use a naming convention.
+                *
+                * In our case, we used bones and this naming convention:
+                *
+                * arg[0](delimiter)arg[1](delimiter)arg[2]
+                *
+                * We set each bone origin to any vertices, in any mesh,
+                * as long as the same string for arg[0] and arg[1] are
+                * identical and they do not use the same vertices. We
+                * duplicate two polygons (triangles) in the mesh or
+                * separate meshes and add an armature(s) using a naming
+                * convention.
+                *
+                * Naming convention for two bones:
+                *
+                * Bone 1 naming: offmesh.anything.a
+                * Bone 2 naming: offmesh.anything.b
+                *
+                * arg[0]: offmesh   = same value all bones
+                * arg[1]: anything  = same value paired bones
+                * arg[2]: a or b    = one paired bone
+                *
+                * The value of arg[0] applies to ALL bones and
+                * dictates these are link bones.
+                *
+                * The value of arg[1] dictates these pair of bones
+                * belong together.
+                *
+                * The value of arg[2] distinguishes the paired bones
+                * from each other.
+                *
+                * Examples:
+                *
+                * offmesh.pond.a
+                * offmesh.pond.b
+                * offmesh.1.a
+                * offmesh.1.b
+                */
+                Bone[] roots = skelCont.getSkeleton().getRoots();
+                for (Bone b: roots) {
+                    /**
+                     * Split the name up using delimiter.
+                     */
+                    String[] arg = b.getName().split("\\.");
+
+                    if (arg[0].equals("offmesh")) {
+
+                        //New connection.
+                        org.recast4j.detour.OffMeshConnection link1 = new org.recast4j.detour.OffMeshConnection();
+
+                        /**
+                         * The bones worldTranslation will be the start
+                         * or end Vector3f of each OffMeshConnection
+                         * object.
+                         */
+                        float[] linkPos = DetourUtils.toFloatArray(spat.localToWorld(b.getModelSpacePosition(), null));
+
+                        /**
+                         * Prepare new position array. The endpoints of
+                         * the connection.
+                         *
+                         *  startPos    endPos
+                         * [ax, ay, az, bx, by, bz]
+                         */
+                        float[] pos = new float[6];
+
+                        /**
+                         * Copy link1 current position to pos array. If
+                         * link1 is bone (a), it becomes the link start.
+                         * If (b), the link end.
+                         */
+                        System.arraycopy(linkPos, 0, pos, arg[2].equals("a") ? 0:3, 3);
+
+                        //Set link1 to new array.
+                        link1.pos = pos;
+
+                        //Player (r)adius. Links fire at (r) * 2.25.
+                        link1.rad = radius;
+
+                        /**
+                         * Move through link1 both directions. Only
+                         * works if both links have identical in start/end.
+                         * Set to 0 for one direction link.
+                         */
+                        link1.flags = NavMesh.DT_OFFMESH_CON_BIDIR;
+
+                        /**
+                         * We need to look for the bones mate. Based off
+                         * our naming convention, this will be
+                         * offmesh.anything."a" or "b" so we set the
+                         * search to whatever link1 arg[2] isn't.
+                         */
+                        String link2 = String.join(".", arg[0], arg[1], arg[2].equals("a") ? "b": "a");
+
+                        /**
+                         * If the paired bone has already been added to
+                         * map, set start or end determined by link1 arg[2].
+                         */
+                        if (mapOffMeshCon.containsKey(link2)) {
+                            /**
+                             * Copy link1 pos to link2 pos. If link1 is
+                             * start(a) of link, copy link1 start to
+                             * link2 start. If link1 is the end(b) of
+                             * link, copy link1 end to link2 end.
+                             */
+                            System.arraycopy(link1.pos, arg[2].equals("a") ? 0:3, mapOffMeshCon.get(link2).pos, arg[2].equals("a") ? 0:3, 3);
+
+                            /**
+                             * Copy link2 pos to link1 pos. If link1 is
+                             * the start(a) of link, copy link2 end to
+                             * link1 end. If link1 is end(b) of link,
+                             * copy link2 start to link1 start.
+                             */
+                            System.arraycopy(mapOffMeshCon.get(link2).pos, arg[2].equals("a") ? 3:0, link1.pos, arg[2].equals("a") ? 3:0, 3);
+
+                            /**
+                             * OffMeshconnections with id of 0 don't get
+                             * processed later if not set here.
+                             */
+                            if (arg[2].equals("a")) {
+                                link1.userId = ++id;
+                                LOG.info("OffMeshConnection [{}] id [{}]", b.getName(), link1.userId);
+                                mapOffMeshCon.get(link2).userId = ++id;
+                                LOG.info("OffMeshConnection [{}] id [{}]", link2, mapOffMeshCon.get(link2).userId);
+                            } else {
+                                mapOffMeshCon.get(link2).userId = ++id;
+                                LOG.info("OffMeshConnection [{}] id [{}]", link2, mapOffMeshCon.get(link2).userId);
+                                link1.userId = ++id;
+                                LOG.info("OffMeshConnection [{}] id [{}]", b.getName(), link1.userId);
+                            }
+
+                        }
+                        //Add this bone to map.
+                        mapOffMeshCon.put(b.getName(), link1);
+                    }
+                }
+            }
+        }
+    }
+});
+----
+
+
+An offmesh connection is a link from one tile to another tile, that is not part of either tile, that allows for connecting a path between those tiles. Common use would be jumping, for example, from one object to another. These links can be one direction or bi-directional. They are not meant for teleporting between areas. If the link distance is to great, the connection will fail. Teleporting is best done with some other form of code and is not covered by this tutorial since it does not apply to recast.
+
+NOTE: When you build a tile, the connection will not complete until the second tile that holds the matching conncetion is added to the `NavMesh.`
+
+=== Preliminary Link Setting
+
+[source, java]
+----
+/**
+ * Defines an navigation mesh off-mesh connection within a dtMeshTile object. An off-mesh connection is a user defined
+ * traversable connection made up to two vertices.
+ */
+public class OffMeshConnection {
+	/** The endpoints of the connection. [(ax, ay, az, bx, by, bz)] */
+	public float[] pos = new float[6];
+	/** The radius of the endpoints. [Limit: >= 0] */
+	public float rad;
+	/** The polygon reference of the connection within the tile. */
+	public int poly;
+	/**
+	 * Link flags.
+	 *
+	 * @note These are not the connection's user defined flags. Those are assigned via the connection's Poly definition.
+	 *       These are link flags used for internal purposes.
+	 */
+	public int flags;
+	/** End point side. */
+	public int side;
+	/** The id of the offmesh connection. (User assigned when the navigation mesh is built.) */
+	public int userId;
+}
+----
+
+For any link to work, the above data must be set. In the example used for this tutorial, I use my 3d modeling program, armature bones and a naming convention. The naming convention is explained in the code example. The steps taken in the modeling program are as follows.
+
+. Determine what vertices you want for start/end points. These do not have to be in the same mesh or even the same file. All that matters is the bones set at the vertices use the same naming convention so we know these two points are related.
+. After choosing the points, duplicate one triangle that contains each point.
+. Add an armature with a root bone set at the origin of the model its targeting. In other words, treat this offmesh connection object no different than any other model so you can move it around like the object you are targeting for the connection.
+. Add a bone to the desired vertice or vertices.
+. Rename the bones with a convention.
+
+You can then just export the one or two triangle object as a normal, load it into your game as any other "`.j3o`" and traverse the scene/node looking for the object. The idea is to find the objects bone world translation and use it for either the start or end point as is shown in the code example.
+
+[source, java]
+----
+/** The endpoints of the connection. [(ax, ay, az, bx, by, bz)] */
+public float[] pos = new float[6];
+----
+
+Each connection has a startpoint and endpoint and requires two connections to complete the circut. One for the start tile (a) and one for the end tile (b). Links only work with neighboring tiles. The start(a)/end(b) must be identical for each link. You can fill this array manually if you know the points or use some other method to determine the points. You are not required to build two links. You can create a single link, store it in a central location, and use the userId to set the connection for the two tiles.
+
+
+[source, java]
+----
+//Player (r)adius. Links fire at (r) * 2.25.
+link1.rad = radius;
+
+/**
+ * Move through link1 both directions. Only
+ * works if both links have identical in start/end.
+ * Set to 0 for one direction link.
+ */
+link1.flags = NavMesh.DT_OFFMESH_CON_BIDIR;
+----
+
+Set as much information for the link in advance as possible. Use the expected radius of the agent for the radius. Flags in this instance do not mean `Area Type` or `Ability Flag`. These are link specific flags.
+
+[source, java]
+----
+/**
+ * OffMeshconnections with id of 0 don't get
+ * processed later if not set here.
+ */
+if (arg[2].equals("a")) {
+    link1.userId = ++id;
+    LOG.info("OffMeshConnection [{}] id [{}]", b.getName(), link1.userId);
+    mapOffMeshCon.get(link2).userId = ++id;
+    LOG.info("OffMeshConnection [{}] id [{}]", link2, mapOffMeshCon.get(link2).userId);
+} else {
+    mapOffMeshCon.get(link2).userId = ++id;
+    LOG.info("OffMeshConnection [{}] id [{}]", link2, mapOffMeshCon.get(link2).userId);
+    link1.userId = ++id;
+    LOG.info("OffMeshConnection [{}] id [{}]", b.getName(), link1.userId);
+}
+----
+
+The key design point of this code is that the "`userId`" will only be set if there is a start and end link. Later in the setting process, we will exclude setting of any connection that does not have a paired connection which means it has an `userId` of zero.
+
+[source, java]
+----
+//Clean up offMesh connections.
+offMeshCon.detachAllChildren();
+----
+
+Once you extract the data from the object, it is no longer needed and can be removed.
+
+=== Process OffMesh Connections
+
+[source, java]
+----
+/**
+ * Process OffMeshConnections.
+ * Basic flow:
+ * Check each mapOffMeshConnection for an index > 0.
+ * findNearestPoly() for the start/end positions of the link.
+ * getTileAndPolyByRef() using the returned poly reference.
+ * If both start and end are good values, set the connection properties.
+ */
+Iterator<Map.Entry<String, org.recast4j.detour.OffMeshConnection>> itOffMesh = mapOffMeshCon.entrySet().iterator();
+while (itOffMesh.hasNext()) {
+    Map.Entry<String, org.recast4j.detour.OffMeshConnection> next = itOffMesh.next();
+
+    /**
+     * If the OffMeshConnection id is 0, there is no paired bone for the
+     * link so skip.
+     */
+    if (next.getValue().userId > 0) {
+        //Create a new filter for findNearestPoly
+        DefaultQueryFilter filter = new DefaultQueryFilter();
+
+        //In our case, we only need swim or walk flags.
+        int include = POLYFLAGS_WALK | POLYFLAGS_SWIM;
+        filter.setIncludeFlags(include);
+
+        //No excludes.
+        int exclude = 0;
+        filter.setExcludeFlags(exclude);
+
+        //Get the start position for the link.
+        float[] startPos = new float[3];
+        System.arraycopy(next.getValue().pos, 0, startPos, 0, 3);
+        //Get the end position for the link.
+        float[] endPos = new float[3];
+        System.arraycopy(next.getValue().pos, 3, endPos, 0, 3);
+
+        //Find the nearest polys to start/end.
+        Result<FindNearestPolyResult> startPoly = query.findNearestPoly(startPos, new float[] {radius,radius,radius}, filter);
+        Result<FindNearestPolyResult> endPoly = query.findNearestPoly(endPos, new float[] {radius,radius,radius}, filter);
+
+        /**
+         * Note: not isFailure() here, because isSuccess guarantees us,
+         * that the result isn't "RUNNING", which it could be if we only
+         * check it's not failure.
+         */
+        if (!startPoly.status.isSuccess()
+        ||  !endPoly.status.isSuccess()
+        ||   startPoly.result.getNearestRef() == 0
+        ||   endPoly.result.getNearestRef() == 0) {
+            LOG.error("offmeshCon findNearestPoly unsuccessful or getNearestRef is not > 0.");
+            LOG.error("Link [{}] pos {} id [{}]", next.getKey(), Arrays.toString(next.getValue().pos), next.getValue().userId);
+            LOG.error("findNearestPoly startPoly [{}] getNearestRef [{}]", startPoly.status.isSuccess(), startPoly.result.getNearestRef());
+            LOG.error("findNearestPoly endPoly [{}] getNearestRef [{}].", endPoly.status.isSuccess(), endPoly.result.getNearestRef());
+        } else {
+            //Get the tile and poly from reference.
+            Result<Tupple2<MeshTile, Poly>> startTileByRef = navMesh.getTileAndPolyByRef(startPoly.result.getNearestRef());
+            Result<Tupple2<MeshTile, Poly>> endTileByRef = navMesh.getTileAndPolyByRef(endPoly.result.getNearestRef());
+
+            //Mesh data for the start/end tile.
+            MeshData startTile = startTileByRef.result.first.data;
+            MeshData endTile = endTileByRef.result.first.data;
+
+            //Both start and end poly must be vailid.
+            if (startTileByRef.result.second != null && endTileByRef.result.second != null) {
+                //We will add a new poly that will become our "link"
+                //between start and end points so make room for it.
+                startTile.polys = Arrays.copyOf(startTile.polys, startTile.polys.length + 1);
+                //We shifted everything but haven't incremented polyCount
+                //yet so this will become our new poly's index.
+                int poly = startTile.header.polyCount;
+                /**
+                 * Off-mesh connections are stored in the navigation
+                 * mesh as special 2-vertex polygons with a single edge.
+                 * At least one of the vertices is expected to be inside
+                 * a normal polygon. So an off-mesh connection is
+                 * "entered" from a normal polygon at one of its
+                 * endpoints. Jme requires 3 vertices per poly to
+                 * build a debug mesh so we have to create a
+                 * 3-vertex polygon here if using debug. The extra
+                 * vertex position will be connected automatically
+                 * when we add the tile back to the navmesh. For
+                 * games, this would be a two vert poly.
+                 *
+                 * See: https://github.com/ppiastucki/recast4j/blob/3c532068d79fe0306fedf035e50216008c306cdf/detour/src/main/java/org/recast4j/detour/NavMesh.java#L406
+                 */
+                startTile.polys[poly] = new Poly(poly, 3);
+                /**
+                 * Must add/create our new indices for start and end.
+                 * When we add the tile, the third vert will be
+                 * generated for us.
+                 */
+                startTile.polys[poly].verts[0] = startTile.header.vertCount;
+                startTile.polys[poly].verts[1] = startTile.header.vertCount + 1;
+                //Set the poly's type to DT_POLYTYPE_OFFMESH_CONNECTION
+                //so it is not seen as a regular poly when linking.
+                startTile.polys[poly].setType(Poly.DT_POLYTYPE_OFFMESH_CONNECTION);
+                //Make room for our start/end verts.
+                startTile.verts = Arrays.copyOf(startTile.verts, startTile.verts.length + 6);
+                //Increment our poly and vert counts.
+                startTile.header.polyCount++;
+                startTile.header.vertCount += 2;
+                //Set our OffMeshLinks poly to this new poly.
+                next.getValue().poly = poly;
+                //Shorten names and make readable. Could just call directly.
+                float[] start = startPoly.result.getNearestPos();
+                float[] end = endPoly.result.getNearestPos();
+                //Set the links position array values to nearest.
+                next.getValue().pos = new float[] { start[0], start[1], start[2], end[0], end[1], end[2] };
+                //Determine what side of the tile the vertx is on.
+                next.getValue().side = startTile == endTile ? 0xFF
+                        : NavMeshBuilder.classifyOffMeshPoint(new VectorPtr(next.getValue().pos, 3),
+                                startTile.header.bmin, startTile.header.bmax);
+                //Create new OffMeshConnection array.
+                if (startTile.offMeshCons == null) {
+                        startTile.offMeshCons = new org.recast4j.detour.OffMeshConnection[1];
+                } else {
+                        startTile.offMeshCons = Arrays.copyOf(startTile.offMeshCons, startTile.offMeshCons.length + 1);
+                }
+
+                //Add this connection.
+                startTile.offMeshCons[startTile.offMeshCons.length - 1] = next.getValue();
+                startTile.header.offMeshConCount++;
+
+                //Set the polys area type and flags.
+                startTile.polys[poly].flags = POLYFLAGS_JUMP;
+                startTile.polys[poly].setArea(POLYAREA_TYPE_JUMP);
+
+                /**
+                 * Removing and adding the tile will rebuild all the
+                 * links for the tile automatically. The number of links
+                 * is : edges + portals * 2 + off-mesh con * 2.
+                 */
+                MeshData removeTile = navMesh.removeTile(navMesh.getTileRef(startTileByRef.result.first));
+                navMesh.addTile(removeTile, 0, navMesh.getTileRef(startTileByRef.result.first));
+            }
+        }
+    }
+}
+----
+
+To set an `OffMeshConnection`, we create a new poly, but first we need to have a valid poly. Technically, when you build a tile, it will find the closest poly for you. However, since we are building this link ourselves, there is certain data that has to be taken from a valid poly in order to build it.
+
+You use the standard methods for finding the closest poly for the start and end points. This assures us we will have a valid link. We will then use the data from these polys to finish building our connection.
+
+[source, java]
+----
+//We will add a new poly that will become our "link"
+//between start and end points so make room for it.
+startTile.polys = Arrays.copyOf(startTile.polys, startTile.polys.length + 1);
+//We shifted everything but haven't incremented polyCount
+//yet so this will become our new poly's index.
+int poly = startTile.header.polyCount;
+----
+
+First we make room for the poly.
+
+[source, java]
+----
+startTile.polys[poly] = new Poly(poly, 3);
+startTile.polys[poly].verts[0] = startTile.header.vertCount;
+startTile.polys[poly].verts[1] = startTile.header.vertCount + 1;
+----
+
+Then we create the poly that will become our link and add the indicies to the tile. Off-mesh connections are stored in the navigation mesh as special 2-vertex polygons with a single edge. At least one of the vertices is expected to be inside a normal polygon. So an off-mesh connection is "entered" from a normal polygon at one of its endpoints. Jme requires 3 vertices per poly to build a debug mesh so we have to create a 3-vertex polygon here if using debug. The extra vertex position will be connected automatically when we add the tile back to the navmesh. For games, this would be a two vert poly.
+
+[source, java]
+----
+//Set the poly's type to DT_POLYTYPE_OFFMESH_CONNECTION
+//so it is not seen as a regular poly when linking.
+startTile.polys[poly].setType(Poly.DT_POLYTYPE_OFFMESH_CONNECTION);
+----
+
+Next, set the new poly type. By doing this, this poly will not be considered to be a normal link between tiles so does not get processed as one when building the tile.
+
+[source, java]
+----
+//Increment our poly and vert counts.
+startTile.header.polyCount++;
+startTile.header.vertCount += 2;
+----
+
+Now that we have built the poly, we increase the tiles poly and vert counts.
+
+[source, java]
+----
+//Set our OffMeshLinks poly to this new poly.
+next.getValue().poly = poly;
+//Set the links position array values to nearest.
+next.getValue().pos = new float[] { start[0], start[1], start[2], end[0], end[1], end[2] };
+----
+
+Then set the `OffmeshConnection` poly to our newly generated one and replace the start/end points for the link to point to our nearest positions for the closest polys.
+
+[source, java]
+----
+//Determine what side of the tile the vertx is on.
+next.getValue().side = startTile == endTile ? 0xFF
+        : NavMeshBuilder.classifyOffMeshPoint(new VectorPtr(next.getValue().pos, 3),
+                startTile.header.bmin, startTile.header.bmax);
+----
+
+Fill in the `OffMeshConnection` side of the tile. Basically, if this tile and end tile are the same, the tile is 0, ie the center of the surounding 8 tiles, otherwise whatever side the point is on.
+
+[source, java]
+----
+//Create new OffMeshConnection array.
+if (startTile.offMeshCons == null) {
+        startTile.offMeshCons = new org.recast4j.detour.OffMeshConnection[1];
+} else {
+        startTile.offMeshCons = Arrays.copyOf(startTile.offMeshCons, startTile.offMeshCons.length + 1);
+}
+
+//Add this connection.
+startTile.offMeshCons[startTile.offMeshCons.length - 1] = next.getValue();
+startTile.header.offMeshConCount++;
+----
+
+Now, if the tiles `OffmeshConnections` array is empty, we just add to it else add it to the end and increase the tiles `OffMeshConnection` count.
+
+[source, java]
+----
+//Set the polys area type and flags.
+startTile.polys[poly].flags = POLYFLAGS_JUMP;
+startTile.polys[poly].setArea(POLYAREA_TYPE_JUMP);
+----
+
+We set the poly `Area Type` and `Ability Flag` so we can detect it with path filtering.
+
+[source, java]
+----
+
+/**
+ * Removing and adding the tile will rebuild all the
+ * links for the tile automatically. The number of links
+ * is : edges + portals * 2 + off-mesh con * 2.
+ */
+ MeshData removeTile = navMesh.removeTile(navMesh.getTileRef(startTileByRef.result.first));
+ navMesh.addTile(removeTile, 0, navMesh.getTileRef(startTileByRef.result.first));
+----
+
+This is the most important part. The links for this newly created poly to its neighbors have not yet been set. By removing and adding the tile back, using the same data, the links for the poly will be generated for us.
+
+=== Animations And Movement Through OffMeshConnections
+
+== Tile Cache
+
+Tile cache consists of creating a cache of tiles that are identicle to the tiles in a NavMesh and provides a super fast way to cut holes in the NavMesh. Tile cache is best for simple obstacles like crates and barrels which can move or are added and removed. These holes act as a natural filter for path finding in that the path will not travel through the hole but instead will try to navigate around it if possible.
+
+As with all navMesh builds, the first steps are to gather your geometry, set your Area Types, and prepare your offMeshConnections if you have any. What comes next is as follows.
+
+[source, java]
+----
+RecastConfig rcConfig = builder
+        .withAgentRadius(radius)            // r
+        .withAgentHeight(height)            // h
+        //cs and ch should be .1 at min.
+        .withCellSize(0.1f)                 // cs=r/2
+        .withCellHeight(0.1f)               // ch=cs/2 but not < .1f
+        .withAgentMaxClimb(maxClimb)        // > 2*ch
+        .withAgentMaxSlope(45f)
+        .withEdgeMaxLen(3.2f)               // r*8
+        .withEdgeMaxError(1.3f)             // 1.1 - 1.5
+        .withDetailSampleDistance(6.0f)     // increase if exception
+        .withDetailSampleMaxError(6.0f)     // increase if exception
+        .withVertsPerPoly(3)
+        .withPartitionType(PartitionType.MONOTONE)
+        .withTileSize(16).build();
+
+//Build the tile cache which also builds the navMesh.
+TileCache tc = getTileCache(geom, rcConfig);
+
+/**
+ * Layers represent heights for the tile cache. For example, a bridge
+ * with an underpass would have a layer for travel under the bridge and
+ * another for traveling over the bridge.
+ */
+TileLayerBuilder layerBuilder = new TileLayerBuilder(geom, rcConfig);
+
+List<byte[]> layers = layerBuilder.build(ByteOrder.BIG_ENDIAN, false, 1);
+
+for (byte[] data : layers) {
+    try {
+        /**
+         * The way tile cache works is you have two tiles, one is for
+         * the cache and is added here with addTile. The other is for
+         * the NavMesh and is added with buildNavMeshTile.
+         */
+        long ref = tc.addTile(data, 0);
+        tc.buildNavMeshTile(ref);
+    } catch (IOException ex) {
+        LOG.error("{} {}" + NavState.class.getName(), ex);
+    }
+}
+
+----
+
+The process consists of building a navmesh of tiles and a identicle cache of tiles in memory that will allow you to switch between the two tiles. A typical config is as follows.
+
+[source, java]
+----
+RecastConfig rcConfig = builder
+        .withAgentRadius(radius)            // r
+        .withAgentHeight(height)            // h
+        //cs and ch should be .1 at min.
+        .withCellSize(0.1f)                 // cs=r/2
+        .withCellHeight(0.1f)               // ch=cs/2 but not < .1f
+        .withAgentMaxClimb(maxClimb)        // > 2*ch
+        .withAgentMaxSlope(45f)
+        .withEdgeMaxLen(3.2f)               // r*8
+        .withEdgeMaxError(1.3f)             // 1.1 - 1.5
+        .withDetailSampleDistance(6.0f)     // increase if exception
+        .withDetailSampleMaxError(6.0f)     // increase if exception
+        .withVertsPerPoly(3)
+        .withPartitionType(PartitionType.MONOTONE)
+        .withTileSize(16).build();
+----
+
+When building the tile cache, use `Monotone Partitioning` in your `RecastConfig` to build the mesh. Monotone partitioning is in general much faster than the other partitioning algorithms. In addition, for small tiles, the quality of the regions produced by monotone partitioning is comparable to the other partitioning algorithms. For those reasons it is the method
+used in the tile cache. Make sure you are using small tile sizes when using the tile cache in the range of 16 to 128 voxels.
+
+[source, java]
+----
+//Build the tile cache which also builds the navMesh.
+TileCache tc = getTileCache(geom, rcConfig);
+----
+
+After you set the parameters, you then create the tileCache. We wrap this part in a method call for code readabilty but you don't have to.
+
+[source, java]
+----
+//Build the tile cache.
+private TileCache getTileCache(JmeInputGeomProvider geom, RecastConfig rcfg) {
+    final int EXPECTED_LAYERS_PER_TILE = 4;
+
+    TileCacheParams params = new TileCacheParams();
+
+    int[] twh = Recast.calcTileCount(geom.getMeshBoundsMin(), geom.getMeshBoundsMax(), rcfg.cs, rcfg.tileSize);
+
+    params.ch = rcfg.ch;
+    params.cs = rcfg.cs;
+    vCopy(params.orig, geom.getMeshBoundsMin());
+    params.height = rcfg.tileSize;
+    params.width = rcfg.tileSize;
+    params.walkableHeight = height;
+    params.walkableRadius = radius;
+    params.walkableClimb = maxClimb;
+    params.maxSimplificationError = rcfg.maxSimplificationError;
+    params.maxTiles = twh[0] * twh[1] * EXPECTED_LAYERS_PER_TILE;
+    params.maxObstacles = 128;
+    NavMeshParams navMeshParams = new NavMeshParams();
+    copy(navMeshParams.orig, geom.getMeshBoundsMin());
+    navMeshParams.tileWidth = rcfg.tileSize * rcfg.cs;
+    navMeshParams.tileHeight = rcfg.tileSize * rcfg.cs;
+    navMeshParams.maxTiles = params.maxTiles;
+    navMeshParams.maxPolys = 16384;
+    NavMesh navMesh = new NavMesh(navMeshParams, 3);
+
+    return new TileCache(params, new TileCacheStorageParams(ByteOrder.BIG_ENDIAN, false), navMesh, TileCacheCompressorFactory.get(false), new JmeTileCacheMeshProcess());
+}
+----
+
+Layers represent heights for the tile cache. For example, a bridge with an underpass would have a layer for travel under the bridge and another for traveling over the bridge.
+
+[source, java]
+----
+    final int EXPECTED_LAYERS_PER_TILE = 4;
+----
+
+There is no exact science to this setting so use your own judgement on the number of layers you will want for your given scene. The other individual settings are explained in detail throughout this wiki so they should be familar to you by now.
+
+[source, java]
+----
+params.walkableHeight = height;
+params.walkableRadius = radius;
+params.walkableClimb = maxClimb;
+----
+
+It's important to use the characters parameters that you expect to use the navMesh and not the calculated ones provided by a paramsBuilder object or config file. Calculated params are in voxels and you want world cordinates for these.
+
+At this point you have a configured navMesh and empty tile cache built using the provided parameters. Now its time to fill the cache and add the tiles to the navMesh.
+
+First you build the heightFields for the navMesh by using the TileLayerBuilder and passing it your gathered geometry and config file.
+
+[source, java]
+----
+/**
+ * Layers represent heights for the tile cache. For example, a bridge
+ * with an underpass would have a layer for travel under the bridge and
+ * another for traveling over the bridge.
+ */
+TileLayerBuilder layerBuilder = new TileLayerBuilder(geom, rcConfig);
+
+List<byte[]> layers = layerBuilder.build(ByteOrder.BIG_ENDIAN, false, 1);
+----
+
+This will return to you a list of tile data based off the provided geometry and config. You now parse this list and create the tiles for the cache and navMesh.
+
+[source, java]
+----
+for (byte[] data : layers) {
+    try {
+        /**
+         * The way tile cache works is you have two tiles, one is for
+         * the cache and is added here with addTile. The other is for
+         * the NavMesh and is added with buildNavMeshTile.
+         */
+        long ref = tc.addTile(data, 0);
+        tc.buildNavMeshTile(ref);
+    } catch (IOException ex) {
+        LOG.error("{} {}" + NavState.class.getName(), ex);
+    }
+}
+----
+
+As is noted above, you are creating a tile for the navMesh and another tile for the tile cache. You still need to set the Ability Flags for filtering which requires an additional object to do so.
+
+[source, java]
+----
+/**
+ * This is a mandatory class otherwise the tile cache build will not set
+ * the areas. This gets call from the tc.buildNavMeshTile(ref) method.
+ */
+protected class JmeTileCacheMeshProcess implements TileCacheMeshProcess {
+
+    @Override
+    public void process(NavMeshDataCreateParams params) {
+        // Update poly flags from areas.
+        for (int i = 0; i < params.polyCount; ++i) {
+            Poly p = new Poly(i, 6);
+
+            if (params.polyAreas[i] == DT_TILECACHE_WALKABLE_AREA) {
+                params.polyAreas[i] = POLYAREA_TYPE_GROUND;
+            }
+
+            if (params.polyAreas[i] == POLYAREA_TYPE_GROUND
+            ||  params.polyAreas[i] == POLYAREA_TYPE_GRASS
+            ||  params.polyAreas[i] == POLYAREA_TYPE_ROAD) {
+                params.polyFlags[i] = POLYFLAGS_WALK;
+            } else if (params.polyAreas[i] == POLYAREA_TYPE_WATER) {
+                params.polyFlags[i] = POLYFLAGS_SWIM;
+            } else if (params.polyAreas[i] == POLYAREA_TYPE_DOOR) {
+                params.polyFlags[i] = POLYFLAGS_WALK | POLYFLAGS_DOOR;
+            }
+        }
+    }
+
+}
+----
+
+You set the Ability Flags by passing in a object that implements the TileCacheMeshProcess. This gets called with the `buildNavMeshTile()` method during the navMesh build part of the process. In theory, you should be able to set the offMeshConnections from here also but I was not able to find a way to do it.
+
+See: link:https://github.com/ppiastucki/recast4j/blob/c2b289d5f0e11374ac4d749a73caa1832b0f5805/detourtilecache/src/main/java/org/recast4j/detour/tilecache/TileCache.java#L542[TileCache.java#L542]
+
+Instead of setting offMeshConnections in the `TileCacheMeshProcess`, you can do it after you save the tiles out. Just place this after the tile building loop.
+
+[source, java]
+----
+//Save and read back for testing.
+TileCacheWriter writer = new TileCacheWriter();
+TileCacheReader reader = new TileCacheReader();
+
+try {
+    //Write our file.
+    writer.write(new FileOutputStream(new File("test.tc")), tc, ByteOrder.BIG_ENDIAN, false);
+    //Create new tile cache.
+    tc = reader.read(new FileInputStream("test.tc"), 3, new JmeTileCacheMeshProcess());
+
+    //Get the navMesh and build a querry object.
+    navMesh = tc.getNavMesh();
+    query = new NavMeshQuery(navMesh);
+
+    /**
+     * Process OffMeshConnections. Since we are reading this in we do it
+     * here. If we were just running with the tile cache we first
+     * created we would just place this after building the tiles.
+     * Basic flow:
+     * Check each mapOffMeshConnection for an index > 0.
+     * findNearestPoly() for the start/end positions of the link.
+     * getTileAndPolyByRef() using the returned poly reference.
+     * If both start and end are good values, set the connection properties.
+     */
+    Iterator<Map.Entry<String, org.recast4j.detour.OffMeshConnection>> itOffMesh = mapOffMeshCon.entrySet().iterator();
+    while (itOffMesh.hasNext()) {
+        Map.Entry<String, org.recast4j.detour.OffMeshConnection> next = itOffMesh.next();
+
+        /**
+         * If the OffMeshConnection id is 0, there is no paired bone for the
+         * link so skip.
+         */
+        if (next.getValue().userId > 0) {
+            //Create a new filter for findNearestPoly
+            DefaultQueryFilter filter = new DefaultQueryFilter();
+
+            //In our case, we only need swim or walk flags.
+            int include = POLYFLAGS_WALK | POLYFLAGS_SWIM;
+            filter.setIncludeFlags(include);
+
+            //No excludes.
+            int exclude = 0;
+            filter.setExcludeFlags(exclude);
+
+            //Get the start position for the link.
+            float[] startPos = new float[3];
+            System.arraycopy(next.getValue().pos, 0, startPos, 0, 3);
+            //Get the end position for the link.
+            float[] endPos = new float[3];
+            System.arraycopy(next.getValue().pos, 3, endPos, 0, 3);
+
+            //Find the nearest polys to start/end.
+            Result<FindNearestPolyResult> startPoly = query.findNearestPoly(startPos, new float[] {radius,radius,radius}, filter);
+            Result<FindNearestPolyResult> endPoly = query.findNearestPoly(endPos, new float[] {radius,radius,radius}, filter);
+
+            /**
+             * Note: not isFailure() here, because isSuccess guarantees us,
+             * that the result isn't "RUNNING", which it could be if we only
+             * check it's not failure.
+             */
+            if (!startPoly.status.isSuccess()
+            ||  !endPoly.status.isSuccess()
+            ||   startPoly.result.getNearestRef() == 0
+            ||   endPoly.result.getNearestRef() == 0) {
+                LOG.error("offmeshCon findNearestPoly unsuccessful or getNearestRef is not > 0.");
+                LOG.error("Link [{}] pos {} id [{}]", next.getKey(), Arrays.toString(next.getValue().pos), next.getValue().userId);
+                LOG.error("findNearestPoly startPoly [{}] getNearestRef [{}]", startPoly.status.isSuccess(), startPoly.result.getNearestRef());
+                LOG.error("findNearestPoly endPoly [{}] getNearestRef [{}].", endPoly.status.isSuccess(), endPoly.result.getNearestRef());
+            } else {
+                //Get the tile and poly from reference.
+                Result<Tupple2<MeshTile, Poly>> startTileByRef = navMesh.getTileAndPolyByRef(startPoly.result.getNearestRef());
+                Result<Tupple2<MeshTile, Poly>> endTileByRef = navMesh.getTileAndPolyByRef(endPoly.result.getNearestRef());
+
+                //Mesh data for the start/end tile.
+                MeshData startTile = startTileByRef.result.first.data;
+                MeshData endTile = endTileByRef.result.first.data;
+
+                //Both start and end poly must be vailid.
+                if (startTileByRef.result.second != null && endTileByRef.result.second != null) {
+                    //We will add a new poly that will become our "link"
+                    //between start and end points so make room for it.
+                    startTile.polys = Arrays.copyOf(startTile.polys, startTile.polys.length + 1);
+                    //We shifted everything but haven't incremented polyCount
+                    //yet so this will become our new poly's index.
+                    int poly = startTile.header.polyCount;
+                    /**
+                     * Off-mesh connections are stored in the navigation
+                     * mesh as special 2-vertex polygons with a single edge.
+                     * At least one of the vertices is expected to be inside
+                     * a normal polygon. So an off-mesh connection is
+                     * "entered" from a normal polygon at one of its
+                     * endpoints. Jme requires 3 vertices per poly to
+                     * build a debug mesh so we have to create a
+                     * 3-vertex polygon here if using debug. The extra
+                     * vertex position will be connected automatically
+                     * when we add the tile back to the navmesh. For
+                     * games, this would be a two vert poly.
+                     *
+                     * See: https://github.com/ppiastucki/recast4j/blob/3c532068d79fe0306fedf035e50216008c306cdf/detour/src/main/java/org/recast4j/detour/NavMesh.java#L406
+                     */
+                    startTile.polys[poly] = new Poly(poly, 3);
+                    /**
+                     * Must add/create our new indices for start and end.
+                     * When we add the tile, the third vert will be
+                     * generated for us.
+                     */
+                    startTile.polys[poly].verts[0] = startTile.header.vertCount;
+                    startTile.polys[poly].verts[1] = startTile.header.vertCount + 1;
+                    //Set the poly's type to DT_POLYTYPE_OFFMESH_CONNECTION
+                    //so it is not seen as a regular poly when linking.
+                    startTile.polys[poly].setType(Poly.DT_POLYTYPE_OFFMESH_CONNECTION);
+                    //Make room for our start/end verts.
+                    startTile.verts = Arrays.copyOf(startTile.verts, startTile.verts.length + 6);
+                    //Increment our poly and vert counts.
+                    startTile.header.polyCount++;
+                    startTile.header.vertCount += 2;
+                    //Set our OffMeshLinks poly to this new poly.
+                    next.getValue().poly = poly;
+                    //Shorten names and make readable. Could just call directly.
+                    float[] start = startPoly.result.getNearestPos();
+                    float[] end = endPoly.result.getNearestPos();
+                    //Set the links position array values to nearest.
+                    next.getValue().pos = new float[] { start[0], start[1], start[2], end[0], end[1], end[2] };
+                    //Determine what side of the tile the vertx is on.
+                    next.getValue().side = startTile == endTile ? 0xFF
+                            : NavMeshBuilder.classifyOffMeshPoint(new VectorPtr(next.getValue().pos, 3),
+                                    startTile.header.bmin, startTile.header.bmax);
+                    //Create new OffMeshConnection array.
+                    if (startTile.offMeshCons == null) {
+                            startTile.offMeshCons = new org.recast4j.detour.OffMeshConnection[1];
+                    } else {
+                            startTile.offMeshCons = Arrays.copyOf(startTile.offMeshCons, startTile.offMeshCons.length + 1);
+                    }
+
+                    //Add this connection.
+                    startTile.offMeshCons[startTile.offMeshCons.length - 1] = next.getValue();
+                    startTile.header.offMeshConCount++;
+
+                    //Set the polys area type and flags.
+                    startTile.polys[poly].flags = POLYFLAGS_JUMP;
+                    startTile.polys[poly].setArea(POLYAREA_TYPE_JUMP);
+
+                    /**
+                     * Removing and adding the tile will rebuild all the
+                     * links for the tile automatically. The number of links
+                     * is : edges + portals * 2 + off-mesh con * 2.
+                     */
+                    MeshData removeTile = navMesh.removeTile(navMesh.getTileRef(startTileByRef.result.first));
+                    navMesh.addTile(removeTile, 0, navMesh.getTileRef(startTileByRef.result.first));
+                }
+            }
+        }
+    }
+} catch (IOException ex) {
+    LOG.error("{} {}", NavState.class.getName(), ex);
+}
+----
