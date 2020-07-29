@@ -23,6 +23,7 @@ DefaultQueryFilter filter = new DefaultQueryFilter();
 //The target.
 Vector3f locOnMap = getLocationOnMap();
 
+//The search distance along each axis. [(x, y, z)]
 //Extents can be anything you determine is appropriate.
 float[] extents = new float[] { 2f, 4f, 2f };
 
