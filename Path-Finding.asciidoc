@@ -7,7 +7,7 @@
 ifdef::env-github,env-browser[:outfilesuffix: .adoc]
 
 
-The basics of path finding in Recast4j are very similar to what is explained in the link:https://wiki.jmonkeyengine.org/jme3/advanced/jme3_ai.html[jme3-ai] tutorial. As such, this tutorial will be mostly directed towards how to use the methods of Recast4j for path finding rather than its direct implementation.
+The basics of path finding in Recast4j are very similar to what is explained in the link:https://wiki.jmonkeyengine.org/docs/contributions/ai/jme3_ai.html[jme3-ai] tutorial. As such, this tutorial will be mostly directed towards how to use the methods of Recast4j for path finding rather than its direct implementation.
 
 
 == Straight Path
