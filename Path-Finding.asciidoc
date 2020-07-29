@@ -76,7 +76,6 @@ for (StraightPathItem p: pathStr.result) {
 * Create a list of waypoints from findStraightPath results.
 * Determine if a polygon reference is valid and passes the filter restrictions.
 
-See: link:https://github.com/ppiastucki/recast4j/blob/master/detour/src/main/java/org/recast4j/detour/NavMeshQuery.java[NavMeshQuery.java] for other potential uses.
 
 === Query object
 
@@ -97,7 +96,7 @@ You create a NavMeshQuery object for each navmesh you will use for path finding.
 * Find a path from A to B.
 * Find the distance from a point to the nearest wall.
 
-
+See: link:https://github.com/ppiastucki/recast4j/blob/master/detour/src/main/java/org/recast4j/detour/NavMeshQuery.java[NavMeshQuery.java] for other potential uses.
 
 === Path Filters
 
