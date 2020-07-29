@@ -26,6 +26,7 @@
 //Path finding page
 * link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding[Path Finding]
 ** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#straight-path[Straight Path]
+*** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#query-object[Query Object] 
 *** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#path-filters[Path Filters]
 *** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#findnearestpoly[findNearestPoly]
 *** link:https://github.com/MeFisto94/jme3-recast4j-demo/wiki/Path-Finding#findpath[findPath]
